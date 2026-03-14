@@ -1,0 +1,1850 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Import Calendar — จัดซื้อต่างประเทศ</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#f0f4f8; --surface:#ffffff; --surface2:#f8fafc; --border:#e2e8f0;
+    --accent:#0ea5e9; --accent-dark:#0284c7; --accent2:#f97316; --accent3:#eab308;
+    --text:#1e293b; --text-muted:#64748b; --text-dim:#94a3b8;
+    --danger:#ef4444; --purple:#8b5cf6; --success:#10b981;
+    --shadow:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.05);
+    --shadow-md:0 4px 6px rgba(0,0,0,.07),0 2px 4px rgba(0,0,0,.05);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Sarabun',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
+
+  /* HEADER */
+  header{display:flex;align-items:center;justify-content:space-between;padding:14px 28px;background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;box-shadow:var(--shadow);flex-wrap:wrap;gap:10px}
+  .logo{display:flex;align-items:center;gap:12px}
+  .logo-icon{width:38px;height:38px;background:linear-gradient(135deg,#0ea5e9,#0284c7);border-radius:10px;display:grid;place-items:center;font-size:20px;box-shadow:0 2px 8px rgba(14,165,233,.3)}
+  .logo-text{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted)}
+  .logo-text span{display:block;font-size:16px;color:var(--text);letter-spacing:0;text-transform:none;font-weight:700}
+  .header-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  #sync-status{font-size:12px;font-family:'IBM Plex Mono',monospace;min-width:120px;text-align:right}
+  .month-nav{display:flex;align-items:center;gap:4px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:5px 10px;box-shadow:var(--shadow)}
+  .month-nav button{background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:14px;padding:3px 8px;border-radius:6px;transition:all .2s}
+  .month-nav button:hover{color:var(--accent);background:rgba(14,165,233,.1)}
+  #month-label{font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:500;min-width:145px;text-align:center;color:var(--text)}
+  .btn{padding:8px 16px;border-radius:8px;border:none;cursor:pointer;font-family:'Sarabun',sans-serif;font-size:13px;font-weight:600;transition:all .2s}
+  .btn-primary{background:linear-gradient(135deg,#0ea5e9,#0284c7);color:#fff;box-shadow:0 2px 6px rgba(14,165,233,.3)}
+  .btn-primary:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(14,165,233,.35)}
+  .btn-ghost{background:transparent;color:var(--text-muted);border:1px solid var(--border)}
+  .btn-ghost:hover{border-color:var(--accent);color:var(--accent);background:rgba(14,165,233,.05)}
+
+  /* LAYOUT */
+  .main{display:grid;grid-template-columns:260px 1fr;flex:1;overflow:hidden;height:calc(100vh - 69px);min-width:0}
+
+  /* SIDEBAR */
+  .sidebar{background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow-y:auto}
+  .sidebar-section{padding:14px;border-bottom:1px solid var(--border)}
+  .sidebar-section h3{font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:var(--text-dim);margin-bottom:10px;font-weight:700}
+  .categories{display:flex;flex-direction:column;gap:2px}
+  .cat-item{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:7px;cursor:pointer;transition:all .15s;font-size:14px;color:var(--text-muted)}
+  .cat-item:hover{background:var(--surface2);color:var(--text)}
+  .cat-item.active{background:rgba(14,165,233,.08);color:var(--accent);font-weight:600}
+  .cat-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+  .cat-count{margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text-dim);background:var(--surface2);padding:1px 6px;border-radius:20px;border:1px solid var(--border)}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .stat-card{background:var(--surface2);border-radius:9px;padding:10px;border:1px solid var(--border)}
+  .stat-value{font-family:'IBM Plex Mono',monospace;font-size:24px;font-weight:600;color:var(--accent)}
+  .stat-label{font-size:12px;color:var(--text-muted);margin-top:1px}
+  .upcoming-list{display:flex;flex-direction:column;gap:5px}
+  .upcoming-item{display:flex;align-items:flex-start;gap:7px;padding:8px;border-radius:8px;background:var(--surface2);cursor:pointer;transition:all .15s;font-size:13px;border:1px solid transparent}
+  .upcoming-item:hover{border-color:var(--accent);background:rgba(14,165,233,.04)}
+  .upcoming-date{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--text-muted);white-space:nowrap;background:var(--bg);padding:2px 5px;border-radius:4px;border:1px solid var(--border)}
+  .upcoming-title{color:var(--text);line-height:1.4;font-weight:500}
+  .upcoming-cat{font-size:10px;color:var(--text-dim);margin-top:1px}
+
+  /* CALENDAR */
+  .calendar-area{display:flex;flex-direction:column;overflow:hidden;background:var(--bg);min-width:0}
+  .calendar-header{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:var(--surface);border-bottom:2px solid var(--border)}
+  .day-header{padding:12px 8px;text-align:center;font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--text-muted);font-weight:700;min-width:0}
+  .day-header.weekend{color:var(--accent2)}
+  .calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:minmax(130px,150px);flex:1;overflow-y:auto;gap:1px;background:var(--border);padding:1px}
+  .day-cell{background:var(--surface);padding:8px;min-height:130px;cursor:pointer;transition:background .15s;position:relative}
+  .day-cell:hover{background:#f0f9ff}
+  .day-cell.other-month{background:#fafbfc;opacity:.6}
+  .day-cell.today{background:linear-gradient(135deg,#f0f9ff,#e0f2fe)}
+  .day-cell.today .day-num{background:var(--accent);color:#fff;box-shadow:0 2px 6px rgba(14,165,233,.4)}
+  .day-cell.weekend .day-num{color:var(--accent2)}
+  .day-num{display:inline-flex;align-items:center;justify-content:center;width:27px;height:27px;border-radius:50%;font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;color:var(--text-muted);margin-bottom:4px;transition:all .15s}
+  .day-cell:hover .day-num{background:var(--surface2)}
+  .event-chips{display:flex;flex-direction:column;gap:3px}
+  .event-chip{font-size:13px;padding:4px 9px;border-radius:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;font-weight:600;transition:opacity .15s;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+  .event-chip:hover{opacity:.8;transform:translateX(1px)}
+  .more-events{font-size:10px;color:var(--text-dim);margin-top:2px;padding:1px 4px;font-weight:500}
+
+  /* CHIPS */
+  .chip-po      {background:#d1fae5;color:#065f46}
+  .chip-pr      {background:#cffafe;color:#164e63}
+  .chip-shipping{background:#dbeafe;color:#1e40af}
+  .chip-customs {background:#fef9c3;color:#854d0e}
+  .chip-payment {background:#ede9fe;color:#5b21b6}
+  .chip-meeting {background:#ffedd5;color:#9a3412}
+  .chip-deadline {background:#fee2e2;color:#991b1b}
+  .chip-followup {background:#fce7f3;color:#9d174d}
+  .chip-delivery {background:#fef3c7;color:#92400e}
+  .chip-other    {background:#f1f5f9;color:#475569}
+
+  /* MODAL */
+  .overlay{position:fixed;inset:0;background:rgba(15,23,42,.4);backdrop-filter:blur(6px);z-index:200;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+  .overlay.open{opacity:1;pointer-events:all}
+  .modal{background:var(--surface);border:1px solid var(--border);border-radius:18px;width:500px;max-width:95vw;max-height:90vh;overflow-y:auto;padding:28px;transform:translateY(16px) scale(.98);transition:transform .25s;box-shadow:0 20px 60px rgba(0,0,0,.15)}
+  .overlay.open .modal{transform:translateY(0) scale(1)}
+  .modal-title{font-size:18px;font-weight:700;margin-bottom:22px;display:flex;align-items:center;gap:10px;color:var(--text)}
+  .form-group{margin-bottom:16px}
+  .form-label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);margin-bottom:7px;font-weight:700}
+  .form-input,.form-select,.form-textarea{width:100%;background:var(--surface2);border:1.5px solid var(--border);border-radius:9px;padding:10px 13px;color:var(--text);font-family:'Sarabun',sans-serif;font-size:14px;outline:none;transition:border-color .2s,box-shadow .2s}
+  .form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(14,165,233,.12)}
+  .form-textarea{resize:vertical;min-height:75px}
+  .form-select option{background:var(--surface)}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:22px;padding-top:18px;border-top:1px solid var(--border)}
+
+  /* DETAIL */
+  .detail-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px}
+  .detail-title{font-size:20px;font-weight:700;line-height:1.3;color:var(--text)}
+  .detail-meta{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+  .detail-field label{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-dim);display:block;margin-bottom:4px;font-weight:700}
+  .detail-field span{font-size:14px;color:var(--text);font-weight:500}
+  .detail-notes{background:var(--surface2);border-radius:9px;padding:13px;font-size:13px;color:var(--text-muted);line-height:1.6;min-height:55px;border:1px solid var(--border)}
+  .status-bar{display:flex;gap:7px;margin-top:18px;flex-wrap:wrap}
+  .status-btn{padding:6px 14px;border-radius:20px;border:1.5px solid var(--border);background:var(--surface2);color:var(--text-muted);font-size:12px;cursor:pointer;font-family:'Sarabun',sans-serif;font-weight:600;transition:all .15s}
+  .status-btn:hover{border-color:var(--accent);color:var(--accent);background:rgba(14,165,233,.06)}
+  .status-btn.active{border-color:var(--accent);color:var(--accent);background:rgba(14,165,233,.1)}
+
+  ::-webkit-scrollbar{width:5px}
+  ::-webkit-scrollbar-track{background:transparent}
+  ::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+  ::-webkit-scrollbar-thumb:hover{background:var(--text-dim)}
+  /* CAT SUMMARY */
+  .cat-summary-row{border-radius:8px;overflow:hidden;border:1px solid var(--border)}
+  .cat-summary-header{display:flex;align-items:center;gap:7px;padding:7px 9px;cursor:pointer;transition:background .15s;font-size:13px;font-weight:600;background:var(--surface2)}
+  .cat-summary-header:hover{background:var(--border)}
+  .cat-summary-bar-wrap{padding:6px 9px 8px;background:var(--surface);display:none}
+  .cat-summary-bar-wrap.open{display:block}
+  .cat-summary-nums{display:flex;gap:10px;margin-bottom:5px;font-size:11px}
+  .cat-summary-num{display:flex;flex-direction:column;align-items:center;min-width:36px}
+  .cat-summary-num span:first-child{font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:700}
+  .cat-summary-num span:last-child{font-size:9px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em}
+  .progress-bg{height:5px;background:var(--border);border-radius:99px;overflow:hidden}
+  .progress-fill{height:100%;border-radius:99px;transition:width .4s ease}
+
+  @keyframes fadeUp{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+  .day-cell{animation:fadeUp .2s ease both}
+
+  /* LIST VIEW */
+  .list-month-group{margin-bottom:24px}
+  .list-month-title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--text-dim);margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid var(--border)}
+  .list-day-group{margin-bottom:14px}
+  .list-day-label{font-size:13px;font-weight:700;color:var(--text-muted);margin-bottom:6px;display:flex;align-items:center;gap:8px}
+  .list-day-label .lday-num{font-family:'IBM Plex Mono',monospace;font-size:15px;color:var(--text);background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:1px 8px}
+  .list-day-label .lday-num.today{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .list-event-row{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--surface);border:1px solid var(--border);border-radius:10px;cursor:pointer;transition:all .15s;margin-bottom:5px}
+  .list-event-row:hover{border-color:var(--accent);background:#f0f9ff}
+  .list-event-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+  .list-event-title{flex:1;font-size:15px;font-weight:600;color:var(--text)}
+  .list-event-title.done{opacity:.5;text-decoration:line-through}
+  .list-event-meta{font-size:11px;color:var(--text-dim)}
+  .list-event-time{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-muted);white-space:nowrap}
+
+  /* INVOICE MANAGER */
+  .inv-view{display:none;flex:1;overflow-y:auto;padding:20px;flex-direction:column;gap:16px}
+  .inv-view.active{display:flex}
+  .inv-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .inv-toolbar h2{font-size:18px;font-weight:700;flex:1}
+  .inv-summary-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .inv-sum-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;box-shadow:var(--shadow)}
+  .inv-sum-card .label{font-size:11px;color:var(--text-dim);font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}
+  .inv-sum-card .value{font-size:20px;font-weight:700;font-family:'IBM Plex Mono',monospace}
+  .inv-supplier-section{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+  .inv-supplier-header{display:flex;align-items:center;gap:12px;padding:14px 18px;background:var(--surface2);border-bottom:1px solid var(--border);cursor:pointer}
+  .inv-supplier-name{font-size:15px;font-weight:700;flex:1}
+  .inv-supplier-badge{font-size:11px;padding:3px 10px;border-radius:20px;font-weight:700;font-family:'IBM Plex Mono',monospace}
+  .inv-table{width:100%;border-collapse:collapse;font-size:13px}
+  .inv-table th{padding:10px 14px;text-align:left;font-size:11px;color:var(--text-dim);font-weight:700;text-transform:uppercase;letter-spacing:.07em;background:var(--surface2);border-bottom:1px solid var(--border)}
+  .inv-table td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:middle}
+  .inv-table tr:last-child td{border-bottom:none}
+  .inv-table tr:hover td{background:#f8fafc}
+  .inv-status-badge{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;display:inline-block}
+  .inv-s-unpaid{background:#fee2e2;color:#991b1b}
+  .inv-s-partial{background:#fef3c7;color:#92400e}
+  .inv-s-planned{background:#dbeafe;color:#1e40af}
+  .inv-s-paid{background:#d1fae5;color:#065f46}
+  .inv-action-btn{padding:4px 10px;border-radius:6px;border:1px solid var(--border);background:var(--surface);cursor:pointer;font-size:12px;font-family:'Sarabun',sans-serif;font-weight:600;transition:all .15s}
+  .inv-action-btn:hover{border-color:var(--accent);color:var(--accent)}
+  .inv-action-btn.pay{border-color:#8b5cf6;color:#8b5cf6}
+  .inv-action-btn.pay:hover{background:#ede9fe}
+  .inv-progress{height:4px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin-top:3px}
+  .inv-progress-bar{height:100%;border-radius:99px;background:linear-gradient(90deg,#10b981,#059669);transition:width .4s}
+
+  /* DAY POPUP */
+  .day-popup-item{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:9px;cursor:pointer;transition:all .15s}
+  .day-popup-item:hover{border-color:var(--accent);background:#f0f9ff}
+  .day-popup-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+  .day-popup-title{flex:1;font-size:14px;font-weight:600}
+  .day-popup-title.done{opacity:.5;text-decoration:line-through}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🚢</div>
+    <div class="logo-text">Import Procurement<span>ปฏิทินจัดซื้อต่างประเทศ</span></div>
+  </div>
+  <div class="header-right">
+    <span id="sync-status">🔄 กำลังเชื่อมต่อ…</span>
+    <div class="month-nav">
+      <button id="btn-prev">◀</button>
+      <div id="month-label">—</div>
+      <button id="btn-next">▶</button>
+    </div>
+    <button class="btn btn-ghost" id="btn-today">วันนี้</button>
+    <button class="btn btn-ghost" id="btn-view-toggle">☰ รายการ</button>
+    <button class="btn btn-ghost" id="btn-invoice-view" style="color:#8b5cf6;border-color:#ddd6fe">📋 Invoice</button>
+    <button class="btn btn-ghost" id="btn-export" style="color:#059669;border-color:#a7f3d0">📊 Export Excel</button>
+    <button class="btn btn-primary" id="btn-add">+ เพิ่มงาน</button>
+  </div>
+</header>
+
+<div class="main">
+  <aside class="sidebar" id="main-sidebar">
+    <div class="sidebar-section">
+      <h3>ภาพรวมเดือนนี้</h3>
+      <div class="stats">
+        <div class="stat-card"><div class="stat-value" id="stat-total">0</div><div class="stat-label">งานทั้งหมด</div></div>
+        <div class="stat-card"><div class="stat-value" id="stat-due" style="color:var(--accent2)">0</div><div class="stat-label">ใกล้กำหนด</div></div>
+        <div class="stat-card"><div class="stat-value" id="stat-done" style="color:var(--success)">0</div><div class="stat-label">เสร็จแล้ว</div></div>
+        <div class="stat-card"><div class="stat-value" id="stat-pending" style="color:var(--accent3)">0</div><div class="stat-label">รอดำเนินการ</div></div>
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <h3>หมวดหมู่</h3>
+      <div class="categories" id="cat-list">
+        <div class="cat-item active" data-cat="all"><div class="cat-dot" style="background:#94a3b8"></div><span>ทั้งหมด</span><span class="cat-count" id="cnt-all">0</span></div>
+        <div class="cat-item" data-cat="pr"><div class="cat-dot" style="background:#06b6d4"></div><span>PR / ใบขอสั่งซื้อ</span><span class="cat-count" id="cnt-pr">0</span></div>
+        <div class="cat-item" data-cat="po"><div class="cat-dot" style="background:#10b981"></div><span>ออก PO</span><span class="cat-count" id="cnt-po">0</span></div>
+        <div class="cat-item" data-cat="shipping"><div class="cat-dot" style="background:#3b82f6"></div><span>Shipping</span><span class="cat-count" id="cnt-shipping">0</span></div>
+        <div class="cat-item" data-cat="customs"><div class="cat-dot" style="background:#eab308"></div><span>Customs</span><span class="cat-count" id="cnt-customs">0</span></div>
+        <div class="cat-item" data-cat="payment"><div class="cat-dot" style="background:#8b5cf6"></div><span>Payment</span><span class="cat-count" id="cnt-payment">0</span></div>
+        <div class="cat-item" data-cat="meeting"><div class="cat-dot" style="background:#f97316"></div><span>Meeting</span><span class="cat-count" id="cnt-meeting">0</span></div>
+        <div class="cat-item" data-cat="deadline"><div class="cat-dot" style="background:#ef4444"></div><span>Deadline</span><span class="cat-count" id="cnt-deadline">0</span></div>
+        <div class="cat-item" data-cat="followup"><div class="cat-dot" style="background:#ec4899"></div><span>📌 To Do List</span><span class="cat-count" id="cnt-followup">0</span></div>
+        <div class="cat-item" data-cat="delivery"><div class="cat-dot" style="background:#f59e0b"></div><span>📦 Cargo Ready Date</span><span class="cat-count" id="cnt-delivery">0</span></div>
+        <div class="cat-item" data-cat="other"><div class="cat-dot" style="background:#94a3b8"></div><span>อื่น ๆ</span><span class="cat-count" id="cnt-other">0</span></div>
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <h3>💰 สรุปยอดจ่ายเงิน</h3>
+      <div style="background:linear-gradient(135deg,#ede9fe,#ddd6fe);border-radius:10px;padding:12px;border:1px solid #c4b5fd;margin-bottom:8px">
+        <div style="font-size:11px;color:#5b21b6;font-weight:700;margin-bottom:6px">ยอดรวมทั้งเดือน</div>
+        <div id="payment-monthly-total" style="font-family:'IBM Plex Mono',monospace;font-size:20px;font-weight:700;color:#5b21b6">฿0</div>
+        <div id="payment-monthly-count" style="font-size:11px;color:#7c3aed;margin-top:2px;margin-bottom:10px">0 รายการ</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+          <div style="background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.3);border-radius:8px;padding:8px">
+            <div style="font-size:10px;color:#065f46;font-weight:700;margin-bottom:3px">✅ จ่ายแล้ว</div>
+            <div id="payment-done-total" style="font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:700;color:#059669">฿0</div>
+            <div id="payment-done-count" style="font-size:10px;color:#6ee7b7;margin-top:1px">0 รายการ</div>
+          </div>
+          <div style="background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);border-radius:8px;padding:8px">
+            <div style="font-size:10px;color:#991b1b;font-weight:700;margin-bottom:3px">⏳ ค้างจ่าย</div>
+            <div id="payment-pending-total" style="font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:700;color:#ef4444">฿0</div>
+            <div id="payment-pending-count" style="font-size:10px;color:#fca5a5;margin-top:1px">0 รายการ</div>
+          </div>
+        </div>
+      </div>
+      <div id="payment-daily-list" style="display:flex;flex-direction:column;gap:5px"></div>
+    </div>
+    <div class="sidebar-section">
+      <h3>สรุปแต่ละหมวด — เดือนนี้</h3>
+      <div id="cat-summary" style="display:flex;flex-direction:column;gap:6px"></div>
+    </div>
+    <div class="sidebar-section" style="flex:1">
+      <h3>งานที่กำลังจะมาถึง</h3>
+      <div class="upcoming-list" id="upcoming-list"><div style="color:var(--text-dim);font-size:12px">กำลังโหลด…</div></div>
+    </div>
+  </aside>
+
+  <div class="calendar-area">
+    <div class="calendar-header">
+      <div class="day-header">อาทิตย์</div>
+      <div class="day-header">จันทร์</div>
+      <div class="day-header">อังคาร</div>
+      <div class="day-header">พุธ</div>
+      <div class="day-header">พฤหัส</div>
+      <div class="day-header">ศุกร์</div>
+      <div class="day-header weekend">เสาร์</div>
+    </div>
+    <div class="calendar-grid" id="calendar-grid"></div>
+    <div id="list-view" style="display:none;flex:1;overflow-y:auto;padding:20px;"></div>
+  </div>
+</div>
+<div class="inv-view" id="inv-view-panel" style="min-height:calc(100vh - 69px);background:var(--bg)">
+  <div class="inv-toolbar">
+    <h2>📋 Invoice Manager</h2>
+    <button class="btn btn-ghost" id="btn-export-inv" style="color:#059669;border-color:#a7f3d0">📊 Export Excel</button>
+    <button class="btn btn-ghost" id="btn-cleanup-inv" style="color:#ef4444;border-color:#fecaca" title="ลบยอดวางแผนที่ไม่มีงานในปฏิทินแล้ว">🔧 ซ่อมข้อมูล</button>
+    <button class="btn btn-primary" id="btn-add-invoice" style="background:linear-gradient(135deg,#8b5cf6,#7c3aed)">+ เพิ่ม Invoice</button>
+  </div>
+  <div class="inv-summary-bar" id="inv-summary-bar"></div>
+  <div id="inv-supplier-list"></div>
+</div>
+<div class="overlay" id="day-overlay">
+  <div class="modal" style="width:420px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <div style="font-size:17px;font-weight:700" id="day-popup-title">—</div>
+      <button class="btn btn-ghost" style="padding:5px 11px;font-size:13px" id="btn-day-close">✕</button>
+    </div>
+    <div id="day-popup-list" style="display:flex;flex-direction:column;gap:8px;max-height:60vh;overflow-y:auto"></div>
+    <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border)">
+      <button class="btn btn-primary" style="width:100%" id="btn-day-add">+ เพิ่มงานวันนี้</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD/EDIT MODAL -->
+<div class="overlay" id="add-overlay">
+  <div class="modal">
+    <div class="modal-title"><span>📋</span><span id="modal-title-text">เพิ่มงานใหม่</span></div>
+    <div class="form-group"><label class="form-label">ชื่องาน / Task Title *</label><input class="form-input" id="inp-title" placeholder="เช่น ส่ง PO ให้ Supplier A"/></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">วันที่ *</label><input class="form-input" type="date" id="inp-date"/></div>
+      <div class="form-group"><label class="form-label">เวลา</label><input class="form-input" type="time" id="inp-time"/></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">หมวดหมู่</label>
+        <select class="form-select" id="inp-cat">
+          <option value="pr">PR / ใบขอสั่งซื้อ</option>
+          <option value="po">ออก PO / สั่งซื้อ</option>
+          <option value="shipping">Shipping / ขนส่ง</option>
+          <option value="customs">Customs / พิธีการศุลกากร</option>
+          <option value="payment">Payment / ชำระเงิน</option>
+          <option value="meeting">Meeting / ประชุม</option>
+          <option value="deadline">Deadline / กำหนดส่ง</option>
+          <option value="followup">📌 To Do List</option>
+          <option value="delivery">📦 Cargo Ready Date</option>
+          <option value="other">อื่น ๆ</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">ความสำคัญ</label>
+        <select class="form-select" id="inp-priority">
+          <option value="normal">ปกติ</option>
+          <option value="high">สูง 🔴</option>
+          <option value="urgent">เร่งด่วน ⚡</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group"><label class="form-label">Supplier / Vendor</label><input class="form-input" id="inp-supplier" placeholder="เช่น ABC Co., Ltd."/></div>
+    <div id="pr-group" style="display:none">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">🔢 เลข PR</label><input class="form-input" id="inp-pr-number" placeholder="เช่น PR-2026-001"/></div>
+        <div class="form-group"><label class="form-label">👤 ผู้สั่งซื้อ</label><input class="form-input" id="inp-pr-requester" placeholder="ชื่อผู้ขอสั่งซื้อ"/></div>
+      </div>
+    </div>
+    <div class="form-group" id="amount-group" style="display:none">
+      <label class="form-label">💰 ยอดเงิน</label>
+      <div style="display:grid;grid-template-columns:100px 1fr;gap:8px">
+        <select class="form-select" id="inp-currency">
+          <option value="THB">🇹🇭 THB</option>
+          <option value="USD">🇺🇸 USD</option>
+          <option value="EUR">🇪🇺 EUR</option>
+        </select>
+        <input class="form-input" type="number" id="inp-amount" placeholder="0.00" min="0" step="0.01"/>
+      </div>
+      <div style="margin-top:8px">
+        <label class="form-label">วิธีชำระเงิน</label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <label id="pm-cash" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:9px;border:2px solid var(--border);border-radius:9px;cursor:pointer;font-size:13px;font-weight:600;transition:all .15s;background:var(--surface2)">
+            <input type="radio" name="pay-method" value="cash" style="display:none"> 💵 เงินสด
+          </label>
+          <label id="pm-credit" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:9px;border:2px solid var(--border);border-radius:9px;cursor:pointer;font-size:13px;font-weight:600;transition:all .15s;background:var(--surface2)">
+            <input type="radio" name="pay-method" value="credit" style="display:none"> 💳 เครดิต
+          </label>
+        </div>
+      </div>
+    </div>
+    <div class="form-group"><label class="form-label">หมายเหตุ / Notes</label><textarea class="form-textarea" id="inp-notes" placeholder="รายละเอียดเพิ่มเติม..."></textarea></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="btn-cancel-add">ยกเลิก</button>
+      <button class="btn btn-primary" id="btn-save">บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="overlay" id="detail-overlay">
+  <div class="modal">
+    <div class="detail-header">
+      <div>
+        <div style="font-size:10px;color:var(--text-dim);margin-bottom:5px;text-transform:uppercase;letter-spacing:.1em;font-weight:700" id="det-cat-label">—</div>
+        <div class="detail-title" id="det-title">—</div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-ghost" style="padding:6px 12px;font-size:12px" id="btn-edit-ev">✏️ แก้ไข</button>
+        <button class="btn btn-ghost" style="padding:6px 12px;font-size:12px;color:var(--danger);border-color:#fecaca" id="btn-del-ev">🗑️</button>
+      </div>
+    </div>
+    <div class="detail-meta">
+      <div class="detail-field"><label>📅 วันที่</label><span id="det-date">—</span></div>
+      <div class="detail-field"><label>🕐 เวลา</label><span id="det-time">—</span></div>
+      <div class="detail-field"><label>🏭 Supplier</label><span id="det-supplier">—</span></div>
+      <div class="detail-field"><label>⚑ ความสำคัญ</label><span id="det-priority">—</span></div>
+      <div class="detail-field" id="det-pr-number-field" style="display:none"><label>🔢 เลข PR</label><span id="det-pr-number" style="font-family:'IBM Plex Mono',monospace;font-weight:700;color:#06b6d4">—</span></div>
+      <div class="detail-field" id="det-pr-requester-field" style="display:none"><label>👤 ผู้สั่งซื้อ</label><span id="det-pr-requester">—</span></div>
+      <div class="detail-field" id="det-amount-field" style="display:none"><label>💰 ยอดเงิน</label><span id="det-amount" style="color:#8b5cf6;font-size:18px;font-weight:700">—</span></div>
+      <div class="detail-field" id="det-paymethod-field" style="display:none"><label>วิธีชำระ</label><span id="det-paymethod">—</span></div>
+    </div>
+    <div class="form-label" style="margin-bottom:7px">📝 หมายเหตุ</div>
+    <div class="detail-notes" id="det-notes">—</div>
+    <div class="status-bar">
+      <span style="font-size:11px;color:var(--text-dim);align-self:center;font-weight:600">สถานะ:</span>
+      <button class="status-btn" id="sbtn-pending">⏳ รอดำเนินการ</button>
+      <button class="status-btn" id="sbtn-in-progress">🔄 กำลังดำเนินการ</button>
+      <button class="status-btn" id="sbtn-done">✅ เสร็จแล้ว</button>
+    </div>
+  </div>
+</div>
+
+<!-- EXPORT MODAL -->
+<div class="overlay" id="inv-modal-overlay">
+  <div class="modal" style="width:480px">
+    <div class="modal-title"><span>📋</span><span id="inv-modal-title-text">เพิ่ม Invoice</span></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="form-group" style="grid-column:1/-1"><label class="form-label">เลข Invoice *</label><input class="form-input" id="inv-inp-number" placeholder="เช่น INV-2026-001" style="font-family:'IBM Plex Mono',monospace"/></div>
+      <div class="form-group" style="grid-column:1/-1"><label class="form-label">Supplier / Vendor *</label><input class="form-input" id="inv-inp-supplier" placeholder="เช่น Huayi Co., Ltd."/></div>
+      <div class="form-group"><label class="form-label">วันที่ Invoice</label><input class="form-input" type="date" id="inv-inp-date"/></div>
+      <div class="form-group"><label class="form-label">Credit Terms</label>
+        <select class="form-select" id="inv-inp-terms">
+          <option value="">— ไม่ระบุ —</option>
+          <option value="30">30 วัน</option>
+          <option value="60">60 วัน</option>
+          <option value="90">90 วัน</option>
+          <option value="120">120 วัน</option>
+        </select>
+      </div>
+      <div class="form-group" style="grid-column:1/-1"><label class="form-label">Due Date <span style="font-size:11px;color:var(--text-dim)">(คำนวณอัตโนมัติจาก Credit Terms)</span></label><input class="form-input" type="date" id="inv-inp-due"/></div>
+      <div class="form-group">
+        <label class="form-label">สกุลเงิน</label>
+        <select class="form-select" id="inv-inp-currency">
+          <option value="USD">🇺🇸 USD</option>
+          <option value="THB">🇹🇭 THB</option>
+          <option value="EUR">🇪🇺 EUR</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">ยอดเต็ม *</label><input class="form-input" type="number" id="inv-inp-total" placeholder="0.00" min="0" step="0.01"/></div>
+      <div class="form-group" style="grid-column:1/-1">
+        <label class="form-label">ยอดค้างจ่าย <span style="font-size:11px;color:var(--text-dim)">(ถ้าเว้นว่างจะใช้ยอดเต็ม)</span></label>
+        <input class="form-input" type="number" id="inv-inp-outstanding" placeholder="0.00" min="0" step="0.01" style="border-color:#f59e0b"/>
+        <div id="inv-outstanding-hint" style="font-size:11px;color:var(--text-muted);margin-top:4px"></div>
+      </div>
+      <div class="form-group" style="grid-column:1/-1"><label class="form-label">หมายเหตุ</label><textarea class="form-textarea" id="inv-inp-notes" placeholder="รายละเอียด สินค้า เงื่อนไขการชำระ..."></textarea></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="btn-cancel-inv-modal">ยกเลิก</button>
+      <button class="btn btn-primary" id="btn-save-inv" style="background:linear-gradient(135deg,#8b5cf6,#7c3aed)">บันทึก Invoice</button>
+    </div>
+  </div>
+</div>
+
+<!-- PAY INVOICE MODAL -->
+<div class="overlay" id="pay-modal-overlay">
+  <div class="modal" style="width:520px;max-height:90vh;overflow-y:auto">
+    <div class="modal-title"><span>💰</span><span>วางแผนจ่ายเงิน</span></div>
+    <div id="pay-inv-info" style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:14px;font-size:13px"></div>
+
+    <!-- รายการงวดที่จะจ่าย -->
+    <div style="margin-bottom:10px">
+      <div style="font-size:12px;font-weight:700;color:var(--text-dim);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px">รายการที่จะจ่าย</div>
+      <div id="pay-rows-list" style="display:flex;flex-direction:column;gap:8px"></div>
+      <button id="btn-add-pay-row" style="margin-top:8px;width:100%;padding:8px;border:2px dashed #ddd6fe;border-radius:8px;background:transparent;color:#7c3aed;font-size:13px;font-weight:600;cursor:pointer;font-family:'Sarabun',sans-serif">
+        + เพิ่มงวด
+      </button>
+    </div>
+
+    <!-- สรุปยอดที่วางแผน -->
+    <div id="pay-plan-summary" style="padding:10px 12px;background:#ede9fe;border-radius:8px;border:1px solid #ddd6fe;font-size:12px;color:#5b21b6;margin-bottom:10px"></div>
+    <div style="padding:8px 12px;background:#f0fdf4;border-radius:8px;border:1px solid #bbf7d0;font-size:12px;color:#166534;margin-bottom:4px">
+      📅 แต่ละงวดจะสร้างงาน <strong>Payment</strong> ในปฏิทินให้อัตโนมัติ
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="btn-cancel-pay-modal">ยกเลิก</button>
+      <button class="btn btn-primary" id="btn-confirm-pay" style="background:linear-gradient(135deg,#8b5cf6,#7c3aed)">✅ บันทึกแผนจ่ายเงิน</button>
+    </div>
+  </div>
+</div>
+
+<!-- INVOICE EXPORT MODAL -->
+<div class="overlay" id="inv-export-overlay">
+  <div class="modal" style="width:420px">
+    <div class="modal-title"><span>📊</span><span>Export Invoice Excel</span></div>
+    <div style="margin-bottom:14px">
+      <div class="form-label" style="margin-bottom:8px">เลือก Supplier</div>
+      <div style="display:flex;gap:8px;margin-bottom:10px">
+        <button id="inv-exp-all" class="btn btn-ghost" style="font-size:12px;padding:5px 12px">เลือกทั้งหมด</button>
+        <button id="inv-exp-none" class="btn btn-ghost" style="font-size:12px;padding:5px 12px">ล้างทั้งหมด</button>
+      </div>
+      <div id="inv-exp-supplier-list" style="display:flex;flex-direction:column;gap:6px;max-height:280px;overflow-y:auto"></div>
+    </div>
+    <div style="padding:10px;background:#f0fdf4;border-radius:8px;border:1px solid #bbf7d0;font-size:12px;color:#166534;margin-bottom:4px">
+      💡 แต่ละ Supplier จะได้ <strong>Sheet แยก</strong> + Sheet สรุปรวม
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="btn-cancel-inv-export">ยกเลิก</button>
+      <button class="btn btn-primary" id="btn-do-inv-export" style="background:linear-gradient(135deg,#059669,#047857)">⬇️ ดาวน์โหลด Excel</button>
+    </div>
+  </div>
+</div>
+
+<!-- EXPORT MODAL -->
+<div class="overlay" id="export-overlay">
+  <div class="modal" style="width:420px">
+    <div class="modal-title"><span>📊</span><span>Export Excel</span></div>
+    <div style="margin-bottom:16px">
+      <div class="form-label" style="margin-bottom:8px">เลือกช่วงเวลา</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+        <div><label class="form-label">จากวันที่</label><input class="form-input" type="date" id="exp-from"/></div>
+        <div><label class="form-label">ถึงวันที่</label><input class="form-input" type="date" id="exp-to"/></div>
+      </div>
+      <div class="form-label" style="margin-bottom:8px">เลือกหมวดหมู่ที่ต้องการ</div>
+      <div id="exp-cat-list" style="display:flex;flex-direction:column;gap:6px">
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer"><input type="checkbox" id="exp-all" checked style="width:15px;height:15px"> <strong>ทั้งหมด</strong></label>
+        <div style="height:1px;background:var(--border);margin:2px 0"></div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer"><input type="checkbox" class="exp-cat-cb" value="pr" checked style="width:15px;height:15px"> <span style="width:10px;height:10px;border-radius:50%;background:#06b6d4;display:inline-block"></span> PR / ใบขอสั่งซื้อ</label>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer"><input type="checkbox" class="exp-cat-cb" value="po" checked style="width:15px;height:15px"> <span style="width:10px;height:10px;border-radius:50%;background:#10b981;display:inline-block"></span> ออก PO / สั่งซื้อ</label>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer"><input type="checkbox" class="exp-cat-cb" value="shipping" checked style="width:15px;height:15px"> <span style="width:10px;height:10px;border-radius:50%;background:#3b82f6;display:inline-block"></span> Shipping / ขนส่ง</label>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer"><input type="checkbox" class="exp-cat-cb" value="customs" checked style="width:15px;height:15px"> <span style="width:10px;height:10px;border-radius:50%;background:#eab308;display:inline-block"></span> Customs / พิธีการ</label>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer"><input type="checkbox" class="exp-cat-cb" value="payment" checked style="width:15px;height:15px"> <span style="width:10px;height:10px;border-radius:50%;background:#8b5cf6;display:inline-block"></span> Payment / ชำระเงิน</label>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer"><input type="checkbox" class="exp-cat-cb" value="meeting" checked style="width:15px;height:15px"> <span style="width:10px;height:10px;border-radius:50%;background:#f97316;display:inline-block"></span> Meeting / ประชุม</label>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer"><input type="checkbox" class="exp-cat-cb" value="deadline" checked style="width:15px;height:15px"> <span style="width:10px;height:10px;border-radius:50%;background:#ef4444;display:inline-block"></span> Deadline / กำหนดส่ง</label>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer"><input type="checkbox" class="exp-cat-cb" value="followup" checked style="width:15px;height:15px"> <span style="width:10px;height:10px;border-radius:50%;background:#ec4899;display:inline-block"></span> 📌 To Do List</label>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer"><input type="checkbox" class="exp-cat-cb" value="delivery" checked style="width:15px;height:15px"> <span style="width:10px;height:10px;border-radius:50%;background:#f59e0b;display:inline-block"></span> 📦 Cargo Ready Date</label>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer"><input type="checkbox" class="exp-cat-cb" value="other" checked style="width:15px;height:15px"> <span style="width:10px;height:10px;border-radius:50%;background:#94a3b8;display:inline-block"></span> อื่น ๆ</label>
+      </div>
+      <div style="margin-top:12px;padding:10px;background:var(--surface2);border-radius:8px;border:1px solid var(--border);font-size:12px;color:var(--text-muted)">
+        💡 แต่ละหมวดที่เลือกจะได้ <strong>Sheet แยก</strong> ใน Excel พร้อม Sheet สรุปรวม
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="btn-cancel-export">ยกเลิก</button>
+      <button class="btn btn-primary" id="btn-do-export" style="background:linear-gradient(135deg,#059669,#047857)">⬇️ ดาวน์โหลด Excel</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, onValue, set, remove } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+const app = initializeApp({ databaseURL: "https://import-calendar-b5917-default-rtdb.asia-southeast1.firebasedatabase.app" });
+const db  = getDatabase(app);
+const eventsRef = ref(db, 'events');
+
+function setSyncStatus(s) {
+  const el = document.getElementById('sync-status');
+  const map = {
+    connecting:{ text:'🔄 กำลังเชื่อมต่อ…', color:'#d97706' },
+    live:      { text:'🟢 Sync แล้ว',        color:'#059669' },
+    saving:    { text:'💾 กำลังบันทึก…',     color:'#0ea5e9' },
+    error:     { text:'🔴 เชื่อมต่อไม่ได้',  color:'#ef4444' },
+  };
+  el.textContent = map[s]?.text || '';
+  el.style.color  = map[s]?.color || '#94a3b8';
+}
+setSyncStatus('connecting');
+
+let events        = [];
+let currentDate   = new Date();
+let currentFilter = 'all';
+let editingId     = null;
+let viewingId     = null;
+let viewMode      = 'calendar'; // 'calendar' | 'list'
+let dayPopupDate  = null;
+
+const MONTHS_TH = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const catNames  = {pr:'PR / ใบขอสั่งซื้อ',po:'ออก PO / สั่งซื้อ',shipping:'Shipping / ขนส่ง',customs:'Customs / พิธีการ',payment:'Payment / ชำระเงิน',meeting:'Meeting / ประชุม',deadline:'Deadline / กำหนดส่ง',followup:'📌 To Do List',delivery:'📦 Cargo Ready Date',other:'อื่น ๆ'};
+const priNames  = {normal:'ปกติ',high:'🔴 สูง',urgent:'⚡ เร่งด่วน'};
+
+onValue(eventsRef, snap => {
+  events = Object.values(snap.val() || {});
+  setSyncStatus('live');
+  renderCalendar();
+  if(document.getElementById('inv-view-panel')?.classList.contains('active') && typeof renderInvoices === 'function') renderInvoices();
+}, () => setSyncStatus('error'));
+
+async function fbSave(ev) {
+  setSyncStatus('saving');
+  await set(ref(db,'events/'+ev.id), ev);
+  // ถ้า event นี้ผูกกับ Invoice และหน้า Invoice เปิดอยู่ ให้ render ใหม่
+  if(ev.invRef && document.getElementById('inv-view-panel')?.classList.contains('active') && typeof renderInvoices==='function') renderInvoices();
+}
+async function fbDelete(id) { setSyncStatus('saving'); await remove(ref(db,'events/'+id)); }
+
+function renderCalendar() {
+  if(viewMode==='list') { renderList(); return; }
+  const year = currentDate.getFullYear(), month = currentDate.getMonth();
+  document.getElementById('month-label').textContent = `${MONTHS_TH[month]} ${year+543}`;
+  document.getElementById('calendar-grid').style.display='';
+  document.getElementById('list-view').style.display='none';
+  const grid = document.getElementById('calendar-grid');
+  grid.innerHTML = '';
+  const firstDay = new Date(year,month,1).getDay();
+  const dim = new Date(year,month+1,0).getDate();
+  const dip = new Date(year,month,0).getDate();
+  const today = new Date();
+  let cells = [];
+  const prevMonth = month===0 ? 11 : month-1;
+  const prevYear  = month===0 ? year-1 : year;
+  const nextMonth = month===11 ? 0 : month+1;
+  const nextYear  = month===11 ? year+1 : year;
+  for(let i=firstDay-1;i>=0;i--) cells.push({day:dip-i,month:prevMonth,year:prevYear,other:true});
+  for(let d=1;d<=dim;d++) cells.push({day:d,month,year,other:false});
+  let nextDay = 1;
+  while(cells.length%7!==0) cells.push({day:nextDay++,month:nextMonth,year:nextYear,other:true});
+
+  cells.forEach((c,idx) => {
+    const ds = `${c.year}-${String(c.month+1).padStart(2,'0')}-${String(c.day).padStart(2,'0')}`;
+    const isToday = !c.other && c.day===today.getDate() && month===today.getMonth() && year===today.getFullYear();
+    const isWeekend = idx%7===6;
+    const de = events.filter(e => e.date===ds && (currentFilter==='all'||e.category===currentFilter));
+    const cell = document.createElement('div');
+    cell.className = `day-cell${c.other?' other-month':''}${isToday?' today':''}${isWeekend?' weekend':''}`;
+    cell.style.animationDelay = `${idx*4}ms`;
+    const MAX = 3;
+    let chips = de.slice(0,MAX).map(ev => {
+      const ic = ev.priority==='urgent'?'⚡ ':ev.priority==='high'?'🔴 ':'';
+      const done = ev.status==='done' ? 'style="opacity:.5;text-decoration:line-through"' : '';
+      const amtTag = ev.category==='payment'&&ev.amount ? ` <span style="font-size:10px;opacity:.8">${ev.currency==='USD'?'$':ev.currency==='EUR'?'€':'฿'}${Number(ev.amount).toLocaleString('th-TH')}</span>` : '';
+      return `<div class="event-chip chip-${ev.category}" data-id="${ev.id}" ${done}>${ic}${ev.title}${amtTag}</div>`;
+    }).join('');
+    if(de.length>MAX) chips += `<div class="more-events" data-date="${ds}" style="cursor:pointer;color:var(--accent);font-weight:600">+${de.length-MAX} รายการ…</div>`;
+    cell.innerHTML = `<div class="day-num">${c.day}</div><div class="event-chips">${chips}</div>`;
+    if(!c.other) cell.addEventListener('click', e => {
+      const chip = e.target.closest('.event-chip');
+      const more = e.target.closest('.more-events');
+      if(chip) openDetail(chip.dataset.id);
+      else if(more) openDayPopup(more.dataset.date);
+      else openAddModal(ds);
+    });
+    grid.appendChild(cell);
+  });
+  updateSidebar();
+}
+
+// ── Day Popup ─────────────────────────────────────────────────────────
+const catColors = {pr:'#06b6d4',po:'#10b981',shipping:'#3b82f6',customs:'#eab308',payment:'#8b5cf6',meeting:'#f97316',deadline:'#ef4444',followup:'#ec4899',delivery:'#f59e0b',other:'#94a3b8'};
+
+function openDayPopup(ds) {
+  dayPopupDate = ds;
+  const d = new Date(ds+'T00:00:00');
+  document.getElementById('day-popup-title').textContent = `${d.getDate()} ${MONTHS_TH[d.getMonth()]} ${d.getFullYear()+543}`;
+  const de = events.filter(e => e.date===ds && (currentFilter==='all'||e.category===currentFilter));
+  const list = document.getElementById('day-popup-list');
+  list.innerHTML = de.map(ev => {
+    const ic = ev.priority==='urgent'?'⚡ ':ev.priority==='high'?'🔴 ':'';
+    return `<div class="day-popup-item" data-id="${ev.id}">
+      <div class="day-popup-dot" style="background:${catColors[ev.category]||'#94a3b8'}"></div>
+      <div class="day-popup-title${ev.status==='done'?' done':''}">${ic}${ev.title}</div>
+      <div style="font-size:11px;color:var(--text-dim)">${catNames[ev.category]||''}</div>
+    </div>`;
+  }).join('');
+  list.querySelectorAll('.day-popup-item').forEach(el=>el.addEventListener('click',()=>{
+    closeDayPopup(); openDetail(el.dataset.id);
+  }));
+  document.getElementById('day-overlay').classList.add('open');
+}
+function closeDayPopup() { document.getElementById('day-overlay').classList.remove('open'); }
+document.getElementById('btn-day-close').addEventListener('click', closeDayPopup);
+document.getElementById('day-overlay').addEventListener('click', e=>{ if(e.target===document.getElementById('day-overlay')) closeDayPopup(); });
+document.getElementById('btn-day-add').addEventListener('click', ()=>{ closeDayPopup(); openAddModal(dayPopupDate); });
+
+// ── List View ─────────────────────────────────────────────────────────
+function renderList() {
+  document.getElementById('calendar-grid').style.display='none';
+  const lv = document.getElementById('list-view');
+  lv.style.display='block';
+  const year = currentDate.getFullYear(), month = currentDate.getMonth();
+  document.getElementById('month-label').textContent = `${MONTHS_TH[month]} ${year+543}`;
+  const ms = `${year}-${String(month+1).padStart(2,'0')}`;
+  const me = events.filter(e=>e.date.startsWith(ms)&&(currentFilter==='all'||e.category===currentFilter))
+                   .sort((a,b)=>a.date.localeCompare(b.date)||((a.time||'')>=(b.time||'')?1:-1));
+  const today = new Date().toISOString().slice(0,10);
+  if(!me.length){ lv.innerHTML='<div style="color:var(--text-dim);font-size:14px;text-align:center;padding:40px">ไม่มีงานในเดือนนี้</div>'; updateSidebar(); return; }
+  // group by date
+  const byDate = {};
+  me.forEach(ev=>{ if(!byDate[ev.date]) byDate[ev.date]=[]; byDate[ev.date].push(ev); });
+  const DAYS_TH=['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+  lv.innerHTML = Object.entries(byDate).map(([ds,evs])=>{
+    const d = new Date(ds+'T00:00:00');
+    const isToday = ds===today;
+    const dayLabel = `${DAYS_TH[d.getDay()]} ${d.getDate()} ${MONTHS_TH[d.getMonth()]}`;
+    const rows = evs.map(ev=>{
+      const ic = ev.priority==='urgent'?'⚡ ':ev.priority==='high'?'🔴 ':'';
+      return `<div class="list-event-row" data-id="${ev.id}">
+        <div class="list-event-dot" style="background:${catColors[ev.category]||'#94a3b8'}"></div>
+        <div>
+          <div class="list-event-title${ev.status==='done'?' done':''}">${ic}${ev.title}</div>
+          <div class="list-event-meta">${catNames[ev.category]||''}${ev.supplier?' · '+ev.supplier:''}</div>
+        </div>
+        ${ev.time?`<div class="list-event-time">${ev.time}</div>`:''}
+        <div style="font-size:18px;color:var(--text-dim)">›</div>
+      </div>`;
+    }).join('');
+    return `<div class="list-day-group">
+      <div class="list-day-label">
+        <span class="lday-num${isToday?' today':''}">${d.getDate()}</span>
+        <span>${DAYS_TH[d.getDay()]}${isToday?' · วันนี้':''}</span>
+      </div>
+      ${rows}
+    </div>`;
+  }).join('');
+  lv.querySelectorAll('.list-event-row').forEach(el=>el.addEventListener('click',()=>openDetail(el.dataset.id)));
+  updateSidebar();
+}
+
+function updateSidebar() {
+  const year = currentDate.getFullYear(), month = currentDate.getMonth();
+  const ms = `${year}-${String(month+1).padStart(2,'0')}`;
+  const me = events.filter(e=>e.date.startsWith(ms));
+  document.getElementById('stat-total').textContent   = me.length;
+  document.getElementById('stat-done').textContent    = me.filter(e=>e.status==='done').length;
+  document.getElementById('stat-pending').textContent = me.filter(e=>e.status!=='done').length;
+  const ts = new Date().toISOString().slice(0,10);
+  const i7 = new Date(); i7.setDate(i7.getDate()+7);
+  document.getElementById('stat-due').textContent = events.filter(e=>e.date>=ts&&e.date<=i7.toISOString().slice(0,10)&&e.status!=='done').length;
+  document.getElementById('cnt-all').textContent = events.length;
+  ['pr','po','shipping','customs','payment','meeting','deadline','followup','delivery','other'].forEach(c=>{
+    document.getElementById('cnt-'+c).textContent = events.filter(e=>e.category===c).length;
+  });
+  const up = events.filter(e=>e.date>=ts&&e.status!=='done').sort((a,b)=>a.date.localeCompare(b.date)).slice(0,5);
+  const ul = document.getElementById('upcoming-list');
+  const cs = {pr:'PR',po:'PO',shipping:'Ship',customs:'Customs',payment:'Pay',meeting:'Mtg',deadline:'DL',followup:'ToDo',delivery:'CRD',other:'อื่น'};
+  ul.innerHTML = up.length ? up.map(ev=>{
+    const d = new Date(ev.date+'T00:00:00');
+    return `<div class="upcoming-item" data-id="${ev.id}">
+      <div class="upcoming-date">${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}</div>
+      <div><div class="upcoming-title">${ev.title}</div><div class="upcoming-cat">${cs[ev.category]||ev.category}${ev.supplier?' · '+ev.supplier:''}</div></div>
+    </div>`;
+  }).join('') : '<div style="color:var(--text-dim);font-size:12px">ไม่มีงานที่กำลังจะมาถึง</div>';
+  ul.querySelectorAll('.upcoming-item').forEach(el=>el.addEventListener('click',()=>openDetail(el.dataset.id)));
+
+  // ── Payment Summary ──
+  const payMonth   = me.filter(e=>e.category==='payment');
+  const payDone    = payMonth.filter(e=>e.status==='done');
+  const payPending = payMonth.filter(e=>e.status!=='done');
+
+  // helper: sum by currency
+  function sumByCur(arr){
+    const r={};
+    arr.forEach(e=>{ const c=e.currency||'THB'; r[c]=(r[c]||0)+(e.amount||0); });
+    return r;
+  }
+  function fmtCurLine(obj){ 
+    const sym={THB:'฿',USD:'$',EUR:'€'};
+    return Object.entries(obj).map(([c,v])=>`${sym[c]||c}${v.toLocaleString('th-TH',{minimumFractionDigits:2})} ${c}`).join(' · ')||'—';
+  }
+  const totalByCur   = sumByCur(payMonth);
+  const doneByCur    = sumByCur(payDone);
+  const pendingByCur = sumByCur(payPending);
+
+  document.getElementById('payment-monthly-total').textContent  = Object.keys(totalByCur).length ? Object.entries(totalByCur).map(([c,v])=>`${c==='USD'?'$':c==='EUR'?'€':'฿'}${v.toLocaleString('th-TH',{minimumFractionDigits:2})}`).join('\n') : '฿0.00';
+  document.getElementById('payment-monthly-total').style.fontSize = Object.keys(totalByCur).length>1?'14px':'20px';
+  document.getElementById('payment-monthly-count').textContent  = payMonth.length+' รายการ';
+  document.getElementById('payment-done-total').textContent     = fmtCurLine(doneByCur)||'฿0';
+  document.getElementById('payment-done-count').textContent     = payDone.length+' รายการ';
+  document.getElementById('payment-pending-total').textContent  = fmtCurLine(pendingByCur)||'฿0';
+  document.getElementById('payment-pending-count').textContent  = payPending.length+' รายการ';
+
+  // group by date
+  const payByDate = {};
+  payMonth.forEach(e=>{ if(!payByDate[e.date]) payByDate[e.date]=[]; payByDate[e.date].push(e); });
+  const pdl = document.getElementById('payment-daily-list');
+  const sortedDates = Object.keys(payByDate).sort();
+  pdl.innerHTML = sortedDates.length ? sortedDates.map(ds=>{
+    const d = new Date(ds+'T00:00:00');
+    const dayLabel = `${d.getDate()}/${d.getMonth()+1}`;
+    const dayByCur = sumByCur(payByDate[ds]);
+    const dayDoneByCur = sumByCur(payByDate[ds].filter(e=>e.status==='done'));
+    const dayPendByCur = sumByCur(payByDate[ds].filter(e=>e.status!=='done'));
+    const rows = payByDate[ds].map(e=>{
+      const sym = e.currency==='USD'?'$':e.currency==='EUR'?'€':'฿';
+      const statusIcon = e.status==='done'?'✅':e.status==='in-progress'?'🔄':'⏳';
+      const amtColor   = e.status==='done' ? '#059669' : '#ef4444';
+      return `<div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;padding:2px 0;gap:4px">
+        <span>${statusIcon}</span>
+        <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#6d28d9">${e.title}</span>
+        <span style="font-family:'IBM Plex Mono',monospace;white-space:nowrap;color:${amtColor};font-weight:600">${e.amount?`${sym}${Number(e.amount).toLocaleString('th-TH')} ${e.currency||'THB'}`:'—'}</span>
+      </div>`;
+    }).join('');
+    return `<div style="background:#f5f3ff;border:1px solid #ddd6fe;border-radius:8px;padding:8px 10px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
+        <span style="font-size:12px;font-weight:700;color:#5b21b6">📅 ${dayLabel}</span>
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:700;color:#7c3aed">${fmtCurLine(dayByCur)}</span>
+      </div>
+      ${rows}
+      <div style="display:flex;gap:6px;margin-top:5px;padding-top:5px;border-top:1px solid #ddd6fe;flex-wrap:wrap">
+        <span style="font-size:10px;color:#059669;font-family:'IBM Plex Mono',monospace">✅ ${fmtCurLine(dayDoneByCur)||'—'}</span>
+        <span style="font-size:10px;color:#ef4444;font-family:'IBM Plex Mono',monospace">⏳ ${fmtCurLine(dayPendByCur)||'—'}</span>
+      </div>
+    </div>`;
+  }).join('') : '<div style="font-size:12px;color:var(--text-dim)">ไม่มีรายการชำระเงินเดือนนี้</div>';
+
+  // ── Category Summary ──
+  const CATS = [
+    {key:'pr',      label:'PR / ใบขอสั่งซื้อ', color:'#06b6d4'},
+    {key:'po',      label:'ออก PO',             color:'#10b981'},
+    {key:'shipping',label:'Shipping',       color:'#3b82f6'},
+    {key:'customs', label:'Customs',        color:'#eab308'},
+    {key:'payment', label:'Payment',        color:'#8b5cf6'},
+    {key:'meeting', label:'Meeting',        color:'#f97316'},
+    {key:'deadline',label:'Deadline',       color:'#ef4444'},
+    {key:'followup',label:'📌 To Do List',       color:'#ec4899'},
+    {key:'delivery',label:'📦 Cargo Ready Date',   color:'#f59e0b'},
+    {key:'other',   label:'อื่น ๆ',         color:'#94a3b8'},
+  ];
+  const summary = document.getElementById('cat-summary');
+  summary.innerHTML = CATS.map(cat => {
+    const total  = me.filter(e=>e.category===cat.key).length;
+    const done   = me.filter(e=>e.category===cat.key&&e.status==='done').length;
+    const inprog = me.filter(e=>e.category===cat.key&&e.status==='in-progress').length;
+    const pct    = total ? Math.round(done/total*100) : 0;
+    if(!total) return '';
+    return `<div class="cat-summary-row">
+      <div class="cat-summary-header" onclick="this.nextElementSibling.classList.toggle('open')">
+        <div style="width:8px;height:8px;border-radius:50%;background:${cat.color};flex-shrink:0"></div>
+        <span style="flex:1">${cat.label}</span>
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-dim)">${done}/${total}</span>
+        <span style="font-size:10px;color:var(--text-dim);margin-left:4px">▾</span>
+      </div>
+      <div class="cat-summary-bar-wrap">
+        <div class="cat-summary-nums">
+          <div class="cat-summary-num"><span style="color:var(--text)">${total}</span><span>ทั้งหมด</span></div>
+          <div class="cat-summary-num"><span style="color:#10b981">${done}</span><span>เสร็จ</span></div>
+          <div class="cat-summary-num"><span style="color:#0ea5e9">${inprog}</span><span>กำลังทำ</span></div>
+          <div class="cat-summary-num"><span style="color:#f97316">${total-done-inprog}</span><span>รอ</span></div>
+        </div>
+        <div class="progress-bg"><div class="progress-fill" style="width:${pct}%;background:${cat.color}"></div></div>
+        <div style="font-size:10px;color:var(--text-dim);margin-top:3px;text-align:right">${pct}% เสร็จแล้ว</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+document.getElementById('btn-prev').addEventListener('click',()=>{currentDate.setMonth(currentDate.getMonth()-1);renderCalendar();});
+document.getElementById('btn-next').addEventListener('click',()=>{currentDate.setMonth(currentDate.getMonth()+1);renderCalendar();});
+document.getElementById('btn-today').addEventListener('click',()=>{currentDate=new Date();renderCalendar();});
+document.getElementById('btn-view-toggle').addEventListener('click',()=>{
+  viewMode = viewMode==='calendar' ? 'list' : 'calendar';
+  document.getElementById('btn-view-toggle').textContent = viewMode==='list' ? '📅 ปฏิทิน' : '☰ รายการ';
+  renderCalendar();
+});
+document.getElementById('btn-add').addEventListener('click',()=>openAddModal());
+document.getElementById('cat-list').addEventListener('click',e=>{
+  const item=e.target.closest('.cat-item');
+  if(!item)return;
+  currentFilter=item.dataset.cat;
+  document.querySelectorAll('.cat-item').forEach(el=>el.classList.remove('active'));
+  item.classList.add('active');
+  renderCalendar();
+});
+
+function openAddModal(dateStr) {
+  editingId=null;
+  document.getElementById('modal-title-text').textContent='เพิ่มงานใหม่';
+  document.getElementById('inp-title').value='';
+  document.getElementById('inp-date').value=dateStr||new Date().toISOString().slice(0,10);
+  document.getElementById('inp-time').value='';
+  document.getElementById('inp-cat').value='po';
+  document.getElementById('inp-priority').value='normal';
+  document.getElementById('inp-supplier').value='';
+  document.getElementById('inp-amount').value='';
+  document.getElementById('inp-currency').value='THB';
+  document.getElementById('amount-group').style.display='none';
+  document.getElementById('inp-pr-number').value='';
+  document.getElementById('inp-pr-requester').value='';
+  document.getElementById('pr-group').style.display='none';
+  setPayMethod('cash');
+  document.getElementById('inp-notes').value='';
+  document.getElementById('add-overlay').classList.add('open');
+  setTimeout(()=>document.getElementById('inp-title').focus(),100);
+}
+
+document.getElementById('inp-cat').addEventListener('change', e=>{
+  document.getElementById('amount-group').style.display = e.target.value==='payment' ? '' : 'none';
+  document.getElementById('pr-group').style.display     = e.target.value==='pr'      ? '' : 'none';
+});
+
+function setPayMethod(val) {
+  document.querySelectorAll('input[name="pay-method"]').forEach(r=>r.checked = r.value===val);
+  document.getElementById('pm-cash').style.borderColor   = val==='cash'   ? '#10b981' : 'var(--border)';
+  document.getElementById('pm-cash').style.background    = val==='cash'   ? '#d1fae5' : 'var(--surface2)';
+  document.getElementById('pm-cash').style.color         = val==='cash'   ? '#065f46' : 'var(--text-muted)';
+  document.getElementById('pm-credit').style.borderColor = val==='credit' ? '#8b5cf6' : 'var(--border)';
+  document.getElementById('pm-credit').style.background  = val==='credit' ? '#ede9fe' : 'var(--surface2)';
+  document.getElementById('pm-credit').style.color       = val==='credit' ? '#5b21b6' : 'var(--text-muted)';
+}
+document.getElementById('pm-cash').addEventListener('click',   ()=>setPayMethod('cash'));
+document.getElementById('pm-credit').addEventListener('click', ()=>setPayMethod('credit'));
+function closeAddModal(){document.getElementById('add-overlay').classList.remove('open');}
+document.getElementById('btn-cancel-add').addEventListener('click',closeAddModal);
+document.getElementById('add-overlay').addEventListener('click',e=>{if(e.target===document.getElementById('add-overlay'))closeAddModal();});
+
+document.getElementById('btn-save').addEventListener('click',async()=>{
+  const title=document.getElementById('inp-title').value.trim();
+  const date=document.getElementById('inp-date').value;
+  if(!title||!date){alert('กรุณากรอกชื่องานและวันที่');return;}
+  const existing=editingId?events.find(e=>e.id===editingId):null;
+  const ev={
+    id:editingId||'ev_'+Date.now(),
+    title,date,
+    time:document.getElementById('inp-time').value,
+    category:document.getElementById('inp-cat').value,
+    priority:document.getElementById('inp-priority').value,
+    supplier:document.getElementById('inp-supplier').value.trim(),
+    amount:document.getElementById('inp-cat').value==='payment' ? parseFloat(document.getElementById('inp-amount').value)||0 : 0,
+    currency:document.getElementById('inp-cat').value==='payment' ? document.getElementById('inp-currency').value : 'THB',
+    payMethod:document.getElementById('inp-cat').value==='payment' ? (document.querySelector('input[name="pay-method"]:checked')?.value||'cash') : '',
+    prNumber:document.getElementById('inp-cat').value==='pr' ? document.getElementById('inp-pr-number').value.trim() : '',
+    prRequester:document.getElementById('inp-cat').value==='pr' ? document.getElementById('inp-pr-requester').value.trim() : '',
+    notes:document.getElementById('inp-notes').value.trim(),
+    status:existing?.status||'pending',
+  };
+  await fbSave(ev);
+  closeAddModal();
+});
+
+function openDetail(id) {
+  const ev=events.find(x=>x.id===id);
+  if(!ev)return;
+  viewingId=id;
+  document.getElementById('det-cat-label').textContent=catNames[ev.category]||ev.category;
+  document.getElementById('det-title').textContent=ev.title;
+  const d=new Date(ev.date+'T00:00:00');
+  document.getElementById('det-date').textContent=`${d.getDate()} ${MONTHS_TH[d.getMonth()]} ${d.getFullYear()+543}`;
+  document.getElementById('det-time').textContent=ev.time||'—';
+  document.getElementById('det-supplier').textContent=ev.supplier||'—';
+  document.getElementById('det-priority').textContent=priNames[ev.priority]||ev.priority;
+  document.getElementById('det-notes').textContent=ev.notes||'(ไม่มีหมายเหตุ)';
+  const isPR = ev.category==='pr';
+  const isPayment = ev.category==='payment';
+  document.getElementById('det-pr-number-field').style.display   = isPR ? '' : 'none';
+  document.getElementById('det-pr-requester-field').style.display = isPR ? '' : 'none';
+  if(isPR){
+    document.getElementById('det-pr-number').textContent    = ev.prNumber    || '—';
+    document.getElementById('det-pr-requester').textContent = ev.prRequester || '—';
+  }
+  document.getElementById('det-amount-field').style.display = isPayment ? '' : 'none';
+  if(isPayment){
+    const sym = ev.currency==='USD'?'$':ev.currency==='EUR'?'€':'฿';
+    document.getElementById('det-amount').textContent = ev.amount ? `${sym}${Number(ev.amount).toLocaleString('th-TH',{minimumFractionDigits:2})} ${ev.currency||'THB'}` : '—';
+    document.getElementById('det-paymethod-field').style.display = '';
+    const pm = ev.payMethod;
+    document.getElementById('det-paymethod').innerHTML = pm==='credit'
+      ? '<span style="background:#ede9fe;color:#5b21b6;padding:3px 10px;border-radius:20px;font-weight:700">💳 เครดิต</span>'
+      : '<span style="background:#d1fae5;color:#065f46;padding:3px 10px;border-radius:20px;font-weight:700">💵 เงินสด</span>';
+  } else {
+    document.getElementById('det-paymethod-field').style.display = 'none';
+  }
+  ['pending','in-progress','done'].forEach(s=>document.getElementById('sbtn-'+s).classList.toggle('active',ev.status===s));
+  document.getElementById('detail-overlay').classList.add('open');
+}
+function closeDetailModal(){document.getElementById('detail-overlay').classList.remove('open');}
+document.getElementById('detail-overlay').addEventListener('click',e=>{if(e.target===document.getElementById('detail-overlay'))closeDetailModal();});
+
+document.getElementById('btn-edit-ev').addEventListener('click',()=>{
+  const ev=events.find(e=>e.id===viewingId);
+  if(!ev)return;
+  closeDetailModal();
+  editingId=viewingId;
+  document.getElementById('modal-title-text').textContent='แก้ไขงาน';
+  document.getElementById('inp-title').value=ev.title;
+  document.getElementById('inp-date').value=ev.date;
+  document.getElementById('inp-time').value=ev.time||'';
+  document.getElementById('inp-cat').value=ev.category;
+  document.getElementById('inp-priority').value=ev.priority;
+  document.getElementById('inp-supplier').value=ev.supplier||'';
+  document.getElementById('inp-amount').value=ev.category==='payment'&&ev.amount ? ev.amount : '';
+  document.getElementById('inp-currency').value=ev.currency||'THB';
+  document.getElementById('amount-group').style.display=ev.category==='payment' ? '' : 'none';
+  document.getElementById('inp-pr-number').value=ev.prNumber||'';
+  document.getElementById('inp-pr-requester').value=ev.prRequester||'';
+  document.getElementById('pr-group').style.display=ev.category==='pr' ? '' : 'none';
+  setPayMethod(ev.payMethod||'cash');
+  document.getElementById('inp-notes').value=ev.notes||'';
+  document.getElementById('add-overlay').classList.add('open');
+});
+
+document.getElementById('btn-del-ev').addEventListener('click',async()=>{
+  if(!confirm('ต้องการลบงานนี้?'))return;
+  const ev = events.find(e=>e.id===viewingId);
+  if(ev?.invRef) {
+    const inv = invoices.find(i=>i.id===ev.invRef);
+    if(inv) {
+      // ลบ payment ที่ผูกกับ event นี้ด้วย eventId (แม่นยำกว่า date+amount)
+      const updPayments = (inv.payments||[]).filter(p=>
+        p.eventId ? p.eventId !== ev.id : !(p.date===ev.date && Math.abs(p.amount-(ev.amount||0))<0.01)
+      );
+      await fbSaveInv({...inv, payments: updPayments});
+      const idx = invoices.findIndex(i=>i.id===inv.id);
+      if(idx>=0) invoices[idx] = {...inv, payments: updPayments};
+    }
+  }
+  await fbDelete(viewingId);
+  closeDetailModal();
+  if(document.getElementById('inv-view-panel').classList.contains('active')) renderInvoices();
+});
+
+['pending','in-progress','done'].forEach(s=>{
+  document.getElementById('sbtn-'+s).addEventListener('click',async()=>{
+    const ev=events.find(e=>e.id===viewingId);
+    if(!ev)return;
+    await fbSave({...ev,status:s});
+    openDetail(viewingId);
+  });
+});
+
+// ── Export Excel ──────────────────────────────────────────────────────
+const MONTHS_TH_SHORT = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const statusTH   = {pending:'รอดำเนินการ','in-progress':'กำลังดำเนินการ',done:'เสร็จแล้ว'};
+const priorityTH = {normal:'ปกติ',high:'สูง',urgent:'เร่งด่วน'};
+const catLabelFull = {pr:'PR / ใบขอสั่งซื้อ',po:'ออก PO',shipping:'Shipping',customs:'Customs',payment:'Payment',meeting:'Meeting',deadline:'Deadline',followup:'To Do List',delivery:'Cargo Ready Date',other:'อื่น ๆ'};
+const COLS = ['วันที่','เวลา','ชื่องาน','หมวดหมู่','เลข PR','ผู้สั่งซื้อ','ความสำคัญ','Supplier/Vendor','ยอดเงิน','สกุลเงิน','วิธีชำระ','สถานะ','หมายเหตุ'];
+
+document.getElementById('btn-export').addEventListener('click',()=>{
+  const now=new Date(), y=now.getFullYear(), m=now.getMonth();
+  document.getElementById('exp-from').value=`${y}-${String(m+1).padStart(2,'0')}-01`;
+  document.getElementById('exp-to').value=`${y}-${String(m+1).padStart(2,'0')}-${new Date(y,m+1,0).getDate()}`;
+  document.getElementById('export-overlay').classList.add('open');
+});
+document.getElementById('btn-cancel-export').addEventListener('click',()=>document.getElementById('export-overlay').classList.remove('open'));
+document.getElementById('export-overlay').addEventListener('click',e=>{if(e.target===document.getElementById('export-overlay'))document.getElementById('export-overlay').classList.remove('open');});
+document.getElementById('exp-all').addEventListener('change',e=>{document.querySelectorAll('.exp-cat-cb').forEach(cb=>cb.checked=e.target.checked);});
+document.querySelectorAll('.exp-cat-cb').forEach(cb=>cb.addEventListener('change',()=>{document.getElementById('exp-all').checked=[...document.querySelectorAll('.exp-cat-cb')].every(c=>c.checked);}));
+
+document.getElementById('btn-do-export').addEventListener('click',()=>{
+  const from=document.getElementById('exp-from').value, to=document.getElementById('exp-to').value;
+  if(!from||!to){alert('กรุณาเลือกช่วงวันที่');return;}
+  const selectedCats=[...document.querySelectorAll('.exp-cat-cb')].filter(c=>c.checked).map(c=>c.value);
+  if(!selectedCats.length){alert('กรุณาเลือกอย่างน้อย 1 หมวดหมู่');return;}
+  const filtered=events.filter(e=>e.date>=from&&e.date<=to&&selectedCats.includes(e.category)).sort((a,b)=>a.date.localeCompare(b.date));
+  if(!filtered.length){alert('ไม่มีข้อมูลในช่วงที่เลือก');return;}
+
+  function evToRow(e){
+    const d=new Date(e.date+'T00:00:00');
+    return [`${d.getDate()} ${MONTHS_TH_SHORT[d.getMonth()]} ${d.getFullYear()+543}`,e.time||'',e.title,catLabelFull[e.category]||e.category,e.category==='pr'?(e.prNumber||''):'',e.category==='pr'?(e.prRequester||''):'',priorityTH[e.priority]||e.priority,e.supplier||'',e.amount||'',e.category==='payment'?(e.currency||'THB'):'',e.category==='payment'?(e.payMethod==='credit'?'เครดิต':'เงินสด'):'',statusTH[e.status]||e.status,e.notes||''];
+  }
+  const colW=[14,8,30,20,14,16,10,20,12,8,10,16,30].map(w=>({wch:w}));
+  const wb=XLSX.utils.book_new();
+
+  // Sheet สรุปรวม
+  const wsSummary=XLSX.utils.aoa_to_sheet([COLS,...filtered.map(evToRow)]);
+  wsSummary['!cols']=colW;
+  XLSX.utils.book_append_sheet(wb,wsSummary,'สรุปรวม');
+
+  // Sheet แยกหมวด
+  selectedCats.forEach(cat=>{
+    const catEvs=filtered.filter(e=>e.category===cat);
+    if(!catEvs.length)return;
+    const rows=[COLS,...catEvs.map(evToRow)];
+    if(cat==='payment'){
+      const sum=(arr,cur)=>arr.filter(e=>(e.currency||'THB')===cur).reduce((s,e)=>s+(e.amount||0),0);
+      const curs=[...new Set(catEvs.map(e=>e.currency||'THB'))];
+      const done=catEvs.filter(e=>e.status==='done');
+      const pend=catEvs.filter(e=>e.status!=='done');
+      rows.push([],[,'','','','','ยอดรวม (แยกสกุลเงิน)']);
+      curs.forEach(c=>rows.push(['','','','','','รวม',sum(catEvs,c),c]));
+      rows.push(['','','','','','--- จ่ายแล้ว ---']);
+      curs.forEach(c=>rows.push(['','','','','','',sum(done,c),c]));
+      rows.push(['','','','','','--- ค้างจ่าย ---']);
+      curs.forEach(c=>rows.push(['','','','','','',sum(pend,c),c]));
+    }
+    const ws=XLSX.utils.aoa_to_sheet(rows);
+    ws['!cols']=colW;
+    XLSX.utils.book_append_sheet(wb,ws,(catLabelFull[cat]||cat).replace(/[\/\\?*\[\]]/g,'').slice(0,31));
+  });
+
+  XLSX.writeFile(wb,`import-calendar_${from}_${to}.xlsx`);
+  document.getElementById('export-overlay').classList.remove('open');
+});
+
+// ── Browser Notifications ─────────────────────────────────────────────
+const NOTIF_KEY = 'notif_sent_dates';
+
+function getTomorrowStr() {
+  const d = new Date(); d.setDate(d.getDate()+1);
+  return d.toISOString().slice(0,10);
+}
+function getTodayStr() { return new Date().toISOString().slice(0,10); }
+
+function getSentLog() {
+  try { return JSON.parse(localStorage.getItem(NOTIF_KEY)||'{}'); } catch{ return {}; }
+}
+function markSent(id, dateKey) {
+  const log = getSentLog(); log[id] = dateKey;
+  // clean old entries
+  const today = getTodayStr();
+  Object.keys(log).forEach(k=>{ if(log[k]<today) delete log[k]; });
+  localStorage.setItem(NOTIF_KEY, JSON.stringify(log));
+}
+
+async function checkAndNotify() {
+  if(!('Notification' in window)) return;
+  if(Notification.permission === 'denied') return;
+  if(Notification.permission === 'default') {
+    const perm = await Notification.requestPermission();
+    if(perm !== 'granted') return;
+  }
+
+  const tomorrow = getTomorrowStr();
+  const todayKey = getTodayStr();
+  const sentLog  = getSentLog();
+
+  const due = events.filter(e =>
+    e.date === tomorrow &&
+    e.status !== 'done' &&
+    sentLog[e.id] !== todayKey
+  );
+
+  due.forEach(ev => {
+    const catLabel = catNames[ev.category] || ev.category;
+    const timeStr  = ev.time ? ` เวลา ${ev.time}` : '';
+    const amtStr   = ev.category==='payment' && ev.amount
+      ? ` | ${ev.currency==='USD'?'$':ev.currency==='EUR'?'€':'฿'}${Number(ev.amount).toLocaleString('th-TH')}`
+      : '';
+    const n = new Notification(`⏰ งานพรุ่งนี้: ${ev.title}`, {
+      body: `${catLabel}${timeStr}${amtStr}${ev.supplier?' | '+ev.supplier:''}`,
+      icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">🚢</text></svg>',
+      tag: ev.id,
+    });
+    n.onclick = () => { window.focus(); openDetail(ev.id); n.close(); };
+    markSent(ev.id, todayKey);
+  });
+
+  if(due.length > 0) console.log(`[Notify] แจ้งเตือน ${due.length} งาน`);
+}
+
+// เช็คแจ้งเตือนตอนโหลด และทุก 1 ชั่วโมง
+setTimeout(checkAndNotify, 2000);
+setInterval(checkAndNotify, 60*60*1000);
+
+// ── Invoice Manager ───────────────────────────────────────────────────
+const invoicesRef = ref(db, 'invoices');
+let invoices = [];
+let editingInvId = null;
+let payingInvId  = null;
+
+onValue(invoicesRef, snap => {
+  invoices = Object.values(snap.val() || {});
+  if(document.getElementById('inv-view-panel')?.classList.contains('active')) renderInvoices();
+});
+
+async function fbSaveInv(inv) { await set(ref(db,'invoices/'+inv.id), inv); }
+async function fbDeleteInv(id) { await remove(ref(db,'invoices/'+id)); }
+
+const CUR_SYM = {USD:'$',THB:'฿',EUR:'€'};
+function fmtMoney(amount, cur) {
+  return `${CUR_SYM[cur]||''}${Number(amount||0).toLocaleString('th-TH',{minimumFractionDigits:2})}`;
+}
+
+function renderInvoices() {
+  const byKey = {};
+  const today = new Date(); today.setHours(0,0,0,0);
+  invoices.forEach(inv => {
+    const k = inv.currency||'USD';
+    if(!byKey[k]) byKey[k]={total:0,outstanding:0,paid:0,overdue:0,upcoming:0};
+    const out = inv.outstanding!==undefined ? inv.outstanding : (inv.total||0);
+    const paid = (inv.payments||[]).reduce((s,p)=>{
+      const calEv = p.eventId ? events.find(e=>e.id===p.eventId) : events.find(e=>e.invRef===inv.id&&e.date===p.date&&Math.abs((e.amount||0)-p.amount)<0.01);
+      return s + (calEv?.status==='done' ? p.amount : 0);
+    },0);
+    const remaining = Math.max(0, out - paid);
+    byKey[k].total += inv.total||0;
+    byKey[k].outstanding += out;
+    byKey[k].paid += paid;
+    if(remaining > 0) {
+      const due = inv.dueDate ? new Date(inv.dueDate+'T00:00:00') : null;
+      if(due && due < today) byKey[k].overdue += remaining;
+      else byKey[k].upcoming += remaining;
+    }
+  });
+  const bar = document.getElementById('inv-summary-bar');
+  const curs = Object.keys(byKey);
+  bar.style.gridTemplateColumns = `repeat(4,1fr)`;
+  bar.innerHTML = curs.length ? curs.map(c=>{
+    const b=byKey[c];
+    return `
+    <div class="inv-sum-card" style="border-top:3px solid #f59e0b">
+      <div class="label">ยอดค้างจ่ายรวม (${c})</div>
+      <div class="value" style="color:#f59e0b">${fmtMoney(b.outstanding,c)}</div>
+      <div style="font-size:11px;color:var(--text-dim);margin-top:2px">${c}</div>
+    </div>
+    <div class="inv-sum-card" style="border-top:3px solid #ef4444">
+      <div class="label">🔴 ถึงกำหนดแล้ว (${c})</div>
+      <div class="value" style="color:#ef4444">${fmtMoney(b.overdue,c)}</div>
+      <div style="font-size:11px;color:#ef4444;margin-top:2px">${b.overdue>0?'⚠️ ต้องจ่ายด่วน':'-'}</div>
+    </div>
+    <div class="inv-sum-card" style="border-top:3px solid #f97316">
+      <div class="label">⏳ ยังไม่ถึงกำหนด (${c})</div>
+      <div class="value" style="color:#f97316">${fmtMoney(b.upcoming,c)}</div>
+      <div style="font-size:11px;color:var(--text-dim);margin-top:2px">รอจ่ายตาม due date</div>
+    </div>
+    <div class="inv-sum-card" style="border-top:3px solid #10b981">
+      <div class="label">✅ จ่ายแล้ว (${c})</div>
+      <div class="value" style="color:#10b981">${fmtMoney(b.paid,c)}</div>
+      <div style="font-size:11px;color:var(--text-dim);margin-top:2px">${c}</div>
+    </div>`;
+  }).join('') : '';
+
+  const suppliers = [...new Set(invoices.map(i=>i.supplier))].sort();
+  const list = document.getElementById('inv-supplier-list');
+  list.innerHTML = '';
+
+  if(!invoices.length) {
+    list.innerHTML = '<div style="text-align:center;padding:60px;color:var(--text-dim);font-size:15px">ยังไม่มี Invoice<br><span style="font-size:13px">กด "+ เพิ่ม Invoice" เพื่อเริ่มต้น</span></div>';
+    return;
+  }
+
+  suppliers.forEach(sup => {
+    const supInvs = invoices.filter(i=>i.supplier===sup);
+    const totalByCur={}, paidByCur={};
+    supInvs.forEach(inv => {
+      const c=inv.currency||'USD';
+      totalByCur[c]=(totalByCur[c]||0)+(inv.total||0);
+      paidByCur[c]=(paidByCur[c]||0)+(inv.payments||[]).reduce((s,p)=>s+p.amount,0);
+    });
+    const allPaid = Object.keys(totalByCur).every(c=>(paidByCur[c]||0)>=(totalByCur[c]||0));
+    const sumText = Object.keys(totalByCur).map(c=>`ค้าง ${fmtMoney(Math.max(0,(totalByCur[c]||0)-(paidByCur[c]||0)),c)} ${c}`).join(' | ');
+
+    const sec = document.createElement('div');
+    sec.className = 'inv-supplier-section';
+    sec.innerHTML = `
+    <div class="inv-supplier-header">
+      <div style="font-size:22px">🏭</div>
+      <div class="inv-supplier-name">${sup}</div>
+      <div style="font-size:12px;color:var(--text-muted);margin-right:8px">${sumText}</div>
+      <span class="inv-supplier-badge" style="background:${allPaid?'#d1fae5':'#fee2e2'};color:${allPaid?'#065f46':'#991b1b'}">${allPaid?'✅ ชำระครบ':'⏳ มียอดค้าง'}</span>
+    </div>
+    <table class="inv-table">
+      <thead><tr><th>เลข Invoice</th><th>วันที่</th><th>Credit Terms</th><th>Due Date</th><th>ยอดเต็ม</th><th>ยอดค้างจ่าย</th><th>จ่ายแล้ว</th><th>คงเหลือ</th><th>สถานะ</th><th></th></tr></thead>
+      <tbody>${supInvs.sort((a,b)=>(a.invDate||'').localeCompare(b.invDate||'')).map(inv=>{
+        // หา calEv ด้วย eventId ก่อน ถ้าไม่มีค่อย fallback date+amount (ข้อมูลเก่า)
+        const findCalEv = (p) => p.eventId
+          ? events.find(e=>e.id===p.eventId)
+          : events.find(e=>e.invRef===inv.id && e.date===p.date && Math.abs((e.amount||0)-p.amount)<0.01);
+        const confirmedPaid = (inv.payments||[]).reduce((s,p)=>{
+          const calEv = findCalEv(p);
+          return s + (calEv?.status==='done' ? p.amount : 0);
+        },0);
+        const plannedPaid = (inv.payments||[]).reduce((s,p)=>{
+          const calEv = findCalEv(p);
+          return s + (calEv ? p.amount : 0);
+        },0);
+        const paid = confirmedPaid;
+        const outstanding=inv.outstanding!==undefined?inv.outstanding:(inv.total||0);
+        const remaining=Math.max(0,outstanding-paid);
+        const pct=outstanding?Math.min(100,Math.round(paid/outstanding*100)):0;
+        const cur=inv.currency||'USD';
+        // สถานะ: วางแผน = มี payment แต่ยังไม่ done, partial = จ่ายบางส่วนแล้ว, paid = จ่ายครบ
+        const hasPlanned = plannedPaid > confirmedPaid;
+        const status = remaining<=0 ? 'paid' : paid>0 ? 'partial' : hasPlanned ? 'planned' : 'unpaid';
+        const sLabel = {paid:'✅ ชำระครบ', partial:'⚡ จ่ายบางส่วน', planned:'📅 วางแผนจ่ายแล้ว', unpaid:'⏳ ยังไม่ได้จ่าย'}[status];
+        const sClass = {paid:'inv-s-paid', partial:'inv-s-partial', planned:'inv-s-planned', unpaid:'inv-s-unpaid'}[status];
+        // หาวันที่งวดแรกที่วางแผนไว้ (สำหรับ link ไปปฏิทิน)
+        const firstPlanned = (inv.payments||[])
+          .filter(p=>{ const e=findCalEv(p); return e && e.status!=='done'; })
+          .sort((a,b)=>a.date.localeCompare(b.date))[0];
+        const dueDate=inv.dueDate?new Date(inv.dueDate+'T00:00:00'):null;
+        const invDate=inv.invDate?new Date(inv.invDate+'T00:00:00'):null;
+        const dueTH=dueDate?`${dueDate.getDate()} ${MONTHS_TH_SHORT[dueDate.getMonth()]} ${dueDate.getFullYear()+543}`:'—';
+        const invTH=invDate?`${invDate.getDate()} ${MONTHS_TH_SHORT[invDate.getMonth()]} ${invDate.getFullYear()+543}`:'—';
+        const overdue=dueDate&&remaining>0&&dueDate<new Date();
+        return `<tr>
+          <td style="font-family:'IBM Plex Mono',monospace;font-weight:700;color:#7c3aed">${inv.number}</td>
+          <td style="font-size:12px;color:var(--text-muted)">${invTH}</td>
+          <td style="font-size:12px">${inv.terms ? `<span style="background:#ede9fe;color:#5b21b6;padding:2px 8px;border-radius:20px;font-weight:700;font-size:11px">${inv.terms} วัน</span>` : '—'}</td>
+          <td style="font-size:12px;${overdue?'color:#ef4444;font-weight:700':''}">${dueTH}${overdue?' 🔴':''}</td>
+          <td style="font-weight:600">${fmtMoney(inv.total,cur)} ${cur}</td>
+          <td style="font-weight:600;color:#f59e0b">${outstanding<(inv.total||0)?fmtMoney(outstanding,cur)+' <span style="font-size:10px;color:var(--text-dim)">(บางส่วน)</span>':fmtMoney(outstanding,cur)}</td>
+          <td style="color:#059669;font-weight:600">${fmtMoney(paid,cur)}<div class="inv-progress"><div class="inv-progress-bar" style="width:${pct}%"></div></div></td>
+          <td style="color:${remaining>0?'#ef4444':'#059669'};font-weight:700">${fmtMoney(remaining,cur)}</td>
+          <td>${(status==='planned'||status==='partial') && firstPlanned
+            ? `<span class="inv-status-badge ${sClass}" data-inv-goto="${inv.id}" style="cursor:pointer;text-decoration:underline dotted" title="คลิกเพื่อดูแผนทั้งหมด">${sLabel} ↗</span>`
+            : `<span class="inv-status-badge ${sClass}">${sLabel}</span>`
+          }</td>
+          <td style="display:flex;gap:6px;flex-wrap:wrap">
+            ${remaining>0?`<button class="inv-action-btn pay" data-id="${inv.id}">💰 จ่ายเงิน</button>`:''}
+            <button class="inv-action-btn" data-edit="${inv.id}">✏️</button>
+            <button class="inv-action-btn" data-del="${inv.id}" style="color:#ef4444;border-color:#fecaca">🗑️</button>
+          </td>
+        </tr>`;
+      }).join('')}</tbody>
+    </table>`;
+    list.appendChild(sec);
+  });
+
+  list.querySelectorAll('.inv-action-btn[data-id]').forEach(btn=>btn.addEventListener('click',()=>openPayModal(btn.dataset.id)));
+  list.querySelectorAll('.inv-action-btn[data-edit]').forEach(btn=>btn.addEventListener('click',()=>openInvModal(btn.dataset.edit)));
+  list.querySelectorAll('.inv-action-btn[data-del]').forEach(btn=>btn.addEventListener('click',async()=>{
+    if(!confirm('ลบ Invoice นี้?')) return;
+    await fbDeleteInv(btn.dataset.del);
+    invoices=invoices.filter(i=>i.id!==btn.dataset.del);
+    renderInvoices();
+  }));
+  // คลิก badge "วางแผนจ่ายแล้ว" → ไปหน้าปฏิทินวันที่วางแผน
+  list.querySelectorAll('.inv-status-badge[data-inv-goto]').forEach(badge=>{
+    badge.addEventListener('click', e=>{
+      e.stopPropagation();
+      document.querySelectorAll('.plan-popup').forEach(el=>el.remove());
+      const invId = badge.dataset.invGoto;
+      const inv = invoices.find(i=>i.id===invId);
+      if(!inv) return;
+      const cur = inv.currency||'USD';
+
+      const buildPopup = () => {
+        document.querySelectorAll('.plan-popup').forEach(el=>el.remove());
+        const planned = (inv.payments||[])
+          .map(p=>({ p, calEv: p.eventId ? events.find(e=>e.id===p.eventId) : events.find(e=>e.invRef===inv.id&&e.date===p.date&&Math.abs((e.amount||0)-p.amount)<0.01) }))
+          .filter(({calEv})=> calEv && calEv.status!=='done')
+          .sort((a,b)=>a.p.date.localeCompare(b.p.date));
+        if(!planned.length){ renderInvoices(); return; }
+
+        const popup = document.createElement('div');
+        popup.className = 'plan-popup';
+        popup.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 8px 32px rgba(0,0,0,.18);z-index:9999;width:460px;max-width:95vw;padding:0;overflow:hidden';
+        popup.innerHTML = `
+          <div style="padding:16px 18px 12px;background:linear-gradient(135deg,#ede9fe,#ddd6fe);border-bottom:1px solid #ddd6fe;display:flex;align-items:center;justify-content:space-between">
+            <div>
+              <div style="font-size:13px;font-weight:700;color:#5b21b6">${inv.number} — ${inv.supplier}</div>
+              <div style="font-size:11px;color:#7c3aed;margin-top:2px">${planned.length} งวด · รวม ${fmtMoney(planned.reduce((s,{p})=>s+p.amount,0),cur)} ${cur}</div>
+            </div>
+            <button class="popup-close" style="background:none;border:none;font-size:18px;cursor:pointer;color:#7c3aed;padding:2px 6px">✕</button>
+          </div>
+          <div style="padding:12px;display:flex;flex-direction:column;gap:8px;max-height:360px;overflow-y:auto" id="plan-rows-${invId}">
+            ${planned.map(({p, calEv}, i)=>{
+              const d = new Date(p.date+'T00:00:00');
+              const dateTH = `${d.getDate()} ${MONTHS_TH_SHORT[d.getMonth()]} ${d.getFullYear()+543}`;
+              const isOverdue = d < new Date();
+              const eventId = p.eventId || calEv?.id;
+              return `<div style="display:flex;flex-direction:column;gap:4px;padding:10px 12px;background:${isOverdue?'#fff1f2':'#f8fafc'};border:1px solid ${isOverdue?'#fecaca':'#e2e8f0'};border-radius:9px" id="pr-${eventId}">
+                <div style="display:flex;align-items:center;gap:8px">
+                  <div style="background:#8b5cf6;color:#fff;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0">${i+1}</div>
+                  <div class="pr-view-${eventId}" style="flex:1">
+                    <div style="font-size:13px;font-weight:700;color:${isOverdue?'#ef4444':'#1e293b'}">${dateTH}${isOverdue?' 🔴':''}</div>
+                    <div style="font-size:11px;color:#64748b">${p.method==='credit'?'💳 เครดิต':'💵 เงินสด'} · <span style="font-family:monospace;font-weight:700;color:#7c3aed">${fmtMoney(p.amount,cur)}</span></div>
+                  </div>
+                  <div class="pr-edit-${eventId}" style="display:none;flex:1;gap:6px;align-items:center;flex-wrap:wrap">
+                    <div style="font-size:10px;color:#94a3b8;width:100%">ยอดตั้งต้น: <strong style="color:#7c3aed">${fmtMoney(p.amount,cur)}</strong></div>
+                    <input type="date" value="${p.date}" style="padding:5px 7px;border:1px solid #ddd6fe;border-radius:6px;font-size:12px;flex:1;min-width:120px" id="edit-date-${eventId}"/>
+                    <input type="number" value="${p.amount}" style="padding:5px 7px;border:1px solid #ddd6fe;border-radius:6px;font-size:12px;width:90px;font-family:monospace" id="edit-amount-${eventId}"/>
+                  </div>
+                  <div style="display:flex;gap:4px;flex-shrink:0">
+                    <button class="pr-btn-edit" data-eid="${eventId}" data-pid="${p.id}" data-orig="${p.amount}" title="แก้ไข" style="padding:5px 8px;border:1px solid #ddd6fe;border-radius:6px;background:#fff;cursor:pointer;font-size:13px">✏️</button>
+                    <button class="pr-btn-save" data-eid="${eventId}" data-pid="${p.id}" data-orig="${p.amount}" data-invid="${invId}" style="display:none;padding:5px 10px;border:1px solid #10b981;border-radius:6px;background:#d1fae5;cursor:pointer;font-size:12px;font-weight:700;color:#065f46">บันทึก</button>
+                    <button class="pr-btn-goto" data-date="${p.date}" title="ไปปฏิทิน" style="padding:5px 8px;border:1px solid #e2e8f0;border-radius:6px;background:#fff;cursor:pointer;font-size:13px">↗</button>
+                  </div>
+                </div>
+                <div id="edit-hint-${eventId}" style="font-size:11px;padding-left:32px;min-height:14px"></div>
+              </div>`;
+            }).join('')}
+          </div>`;
+        document.body.appendChild(popup);
+        popup.querySelector('.popup-close').addEventListener('click',()=>popup.remove());
+        document.addEventListener('click', function onOut(ev){ if(!popup.contains(ev.target)&&ev.target!==badge){ popup.remove(); document.removeEventListener('click',onOut); } });
+
+        // ปุ่ม ✏️ toggle edit mode
+        popup.querySelectorAll('.pr-btn-edit').forEach(btn=>{
+          btn.addEventListener('click', e2=>{ e2.stopPropagation();
+            const eid = btn.dataset.eid;
+            const origAmount = parseFloat(btn.dataset.orig)||0;
+            const viewEl = popup.querySelector(`.pr-view-${eid}`);
+            const editEl = popup.querySelector(`.pr-edit-${eid}`);
+            const saveBtn = popup.querySelector(`.pr-btn-save[data-eid="${eid}"]`);
+            const isEditing = editEl.style.display!=='none';
+            viewEl.style.display = isEditing ? '' : 'none';
+            editEl.style.display = isEditing ? 'none' : 'flex';
+            saveBtn.style.display = isEditing ? 'none' : '';
+            btn.style.display = isEditing ? '' : 'none';
+            if(!isEditing) {
+              // แสดง hint ยอดตั้งต้น
+              const amtInput = popup.querySelector(`#edit-amount-${eid}`);
+              const hint = popup.querySelector(`#edit-hint-${eid}`);
+              amtInput.addEventListener('input', ()=>{
+                const val = parseFloat(amtInput.value)||0;
+                const diff = origAmount - val;
+                if(hint) hint.textContent = diff>0 ? `ส่วนต่าง ${fmtMoney(diff,cur)} → จะสร้างงวดใหม่ให้` : diff<0 ? '⚠️ มากกว่ายอดตั้งต้น' : '✅ เท่ากับยอดตั้งต้น';
+                if(hint) hint.style.color = diff>0?'#7c3aed':diff<0?'#ef4444':'#059669';
+              });
+            }
+          });
+        });
+
+        // ปุ่ม บันทึก — ถ้ายอดน้อยกว่าตั้งต้น → สร้างงวดส่วนต่างให้อัตโนมัติ
+        popup.querySelectorAll('.pr-btn-save').forEach(btn=>{
+          btn.addEventListener('click', async e2=>{ e2.stopPropagation();
+            const eid      = btn.dataset.eid;
+            const pid      = btn.dataset.pid;
+            const origAmt  = parseFloat(btn.dataset.orig)||0;
+            const newDate   = popup.querySelector(`#edit-date-${eid}`).value;
+            const newAmount = parseFloat(popup.querySelector(`#edit-amount-${eid}`).value)||0;
+            if(!newDate||!newAmount){ alert('กรุณากรอกวันที่และยอดเงิน'); return; }
+            if(newAmount > origAmt){ alert(`⚠️ ยอดใหม่ (${fmtMoney(newAmount,cur)}) มากกว่ายอดตั้งต้น (${fmtMoney(origAmt,cur)})`); return; }
+            btn.textContent = '⏳';
+            // อัปเดต event ปฏิทิน
+            const calEv = events.find(e=>e.id===eid);
+            if(calEv) await fbSave({...calEv, date:newDate, amount:newAmount});
+            // อัปเดต payment ใน invoice
+            let updPayments = (inv.payments||[]).map(p=>
+              p.id===pid ? {...p, date:newDate, amount:newAmount} : p
+            );
+            // ถ้ามีส่วนต่าง → สร้างงวดใหม่อัตโนมัติ
+            const diff = origAmt - newAmount;
+            if(diff > 0.01) {
+              const newEventId = 'ev_'+Date.now()+'_r';
+              const newPayId   = 'pay_'+Date.now()+'_r';
+              const method = (inv.payments||[]).find(p=>p.id===pid)?.method||'cash';
+              updPayments.push({amount:diff, date:'', method, id:newPayId, eventId:newEventId, pending:true});
+              const newCalEv = {
+                id:newEventId, title:`Payment - ${inv.supplier} ${inv.number}`,
+                date:'', time:'', category:'payment', priority:'normal',
+                supplier:inv.supplier, amount:diff, currency:cur,
+                payMethod:method, notes:`จ่าย Invoice ${inv.number} (ส่วนต่าง)`,
+                status:'pending', invRef:inv.id,
+              };
+              // ให้ user เลือกวันที่งวดใหม่
+              const newDate2 = prompt(`✅ บันทึกงวด ${fmtMoney(newAmount,cur)} แล้ว\n\nส่วนต่าง ${fmtMoney(diff,cur)} ${cur} → กรุณาระบุวันที่งวดใหม่ (YYYY-MM-DD):`, '');
+              if(newDate2 && newDate2.match(/^\d{4}-\d{2}-\d{2}$/)) {
+                newCalEv.date = newDate2;
+                updPayments = updPayments.map(p=>p.id===newPayId?{...p,date:newDate2}:p);
+                await fbSave(newCalEv);
+              } else {
+                // ถ้าไม่ใส่วันที่ ลบงวดใหม่ออก
+                updPayments = updPayments.filter(p=>p.id!==newPayId);
+              }
+            }
+            await fbSaveInv({...inv, payments:updPayments});
+            inv.payments = updPayments;
+            const idx = invoices.findIndex(i=>i.id===invId);
+            if(idx>=0) invoices[idx] = {...inv, payments:updPayments};
+            buildPopup();
+            renderInvoices();
+          });
+        });
+
+        // ปุ่ม ↗ ไปปฏิทิน
+        popup.querySelectorAll('.pr-btn-goto').forEach(btn=>{
+          btn.addEventListener('click', e2=>{ e2.stopPropagation();
+            popup.remove();
+            const dateStr = btn.dataset.date;
+            const [y,m,d] = dateStr.split('-').map(Number);
+            const panel = document.getElementById('inv-view-panel');
+            panel.classList.remove('active');
+            document.querySelector('.main').style.display = '';
+            document.getElementById('btn-invoice-view').style.cssText = '';
+            document.getElementById('btn-invoice-view').textContent = '📋 Invoice';
+            currentDate = new Date(y,m-1,d);
+            renderCalendar();
+            setTimeout(()=>{
+              document.querySelectorAll('.day-cell').forEach(cell=>{
+                const num = cell.querySelector('.day-num');
+                if(num && parseInt(num.textContent)===d && !cell.classList.contains('other-month')){
+                  cell.style.outline='3px solid #8b5cf6'; cell.style.outlineOffset='-3px';
+                  cell.scrollIntoView({behavior:'smooth',block:'center'});
+                  setTimeout(()=>{ cell.style.outline=''; cell.style.outlineOffset=''; },2500);
+                }
+              });
+            },150);
+          });
+        });
+      };
+      buildPopup();
+    });
+  });
+}
+
+function openInvModal(id=null) {
+  editingInvId=id;
+  document.getElementById('inv-modal-title-text').textContent=id?'แก้ไข Invoice':'เพิ่ม Invoice';
+  const today=new Date().toISOString().slice(0,10);
+  const inv=id?invoices.find(i=>i.id===id):null;
+  document.getElementById('inv-inp-number').value   = inv?.number||'';
+  document.getElementById('inv-inp-supplier').value = inv?.supplier||'';
+  document.getElementById('inv-inp-date').value     = inv?.invDate||today;
+  document.getElementById('inv-inp-terms').value    = inv?.terms||'';
+  document.getElementById('inv-inp-due').value      = inv?.dueDate||'';
+  document.getElementById('inv-inp-currency').value = inv?.currency||'USD';
+  document.getElementById('inv-inp-total').value    = inv?.total||'';
+  document.getElementById('inv-inp-outstanding').value = inv?.outstanding!==undefined ? inv.outstanding : '';
+  document.getElementById('inv-inp-notes').value    = inv?.notes||'';
+  updateOutstandingHint();
+  document.getElementById('inv-modal-overlay').classList.add('open');
+}
+
+function openPayModal(invId) {
+  payingInvId=invId;
+  const inv=invoices.find(i=>i.id===invId);
+  const confirmedPaid=(inv.payments||[]).reduce((s,p)=>{
+    const calEv=p.eventId?events.find(e=>e.id===p.eventId):events.find(e=>e.invRef===inv.id&&e.date===p.date&&Math.abs((e.amount||0)-p.amount)<0.01);
+    return s+(calEv?.status==='done'?p.amount:0);
+  },0);
+  const plannedTotal=(inv.payments||[]).reduce((s,p)=>{
+    const calEv=p.eventId?events.find(e=>e.id===p.eventId):events.find(e=>e.invRef===inv.id&&e.date===p.date&&Math.abs((e.amount||0)-p.amount)<0.01);
+    return s+(calEv?p.amount:0);
+  },0);
+  const outstanding=inv.outstanding!==undefined?inv.outstanding:inv.total||0;
+  const remaining=Math.max(0,outstanding-confirmedPaid);
+  const cur=inv.currency||'USD';
+  document.getElementById('pay-inv-info').innerHTML=`
+    <div style="font-weight:700;font-size:14px;margin-bottom:6px">${inv.number} — ${inv.supplier}</div>
+    <div style="display:flex;gap:12px;font-size:12px;flex-wrap:wrap">
+      <span>ยอดค้างจ่าย: <strong style="color:#f59e0b">${fmtMoney(outstanding,cur)}</strong></span>
+      <span>จ่ายจริงแล้ว: <strong style="color:#059669">${fmtMoney(confirmedPaid,cur)}</strong></span>
+      ${plannedTotal>confirmedPaid?`<span>วางแผนไว้: <strong style="color:#3b82f6">${fmtMoney(plannedTotal-confirmedPaid,cur)}</strong></span>`:''}
+      <span>คงเหลือ: <strong style="color:#ef4444">${fmtMoney(remaining,cur)}</strong></span>
+    </div>`;
+  // เริ่มต้นด้วย 1 แถว
+  payRows = [];
+  renderPayRows(remaining, cur);
+  addPayRow(remaining, cur);
+  document.getElementById('pay-modal-overlay').classList.add('open');
+}
+
+let payRows = []; // [{date, amount, method}]
+
+function renderPayRows(remaining, cur) {
+  const list = document.getElementById('pay-rows-list');
+  list.innerHTML = '';
+  payRows.forEach((row, i) => {
+    const div = document.createElement('div');
+    div.style.cssText = 'display:grid;grid-template-columns:1fr 1fr auto auto;gap:8px;align-items:center;background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:10px 12px';
+    div.innerHTML = `
+      <div>
+        <div style="font-size:10px;color:var(--text-dim);margin-bottom:3px;font-weight:700">วันที่จ่าย</div>
+        <input type="date" value="${row.date}" style="width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6px;font-size:13px;font-family:'Sarabun',sans-serif" data-i="${i}" class="pr-date"/>
+      </div>
+      <div>
+        <div style="font-size:10px;color:var(--text-dim);margin-bottom:3px;font-weight:700">ยอดเงิน (${cur})</div>
+        <input type="number" value="${row.amount||''}" placeholder="0.00" min="0" step="0.01" style="width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6px;font-size:13px;font-family:'IBM Plex Mono',monospace" data-i="${i}" class="pr-amount"/>
+      </div>
+      <div>
+        <div style="font-size:10px;color:var(--text-dim);margin-bottom:3px;font-weight:700">วิธีชำระ</div>
+        <select data-i="${i}" class="pr-method" style="padding:6px 8px;border:1px solid var(--border);border-radius:6px;font-size:12px;font-family:'Sarabun',sans-serif;background:var(--surface)">
+          <option value="cash" ${row.method==='cash'?'selected':''}>💵 เงินสด</option>
+          <option value="credit" ${row.method==='credit'?'selected':''}>💳 เครดิต</option>
+        </select>
+      </div>
+      <button data-i="${i}" class="pr-del" style="margin-top:14px;padding:6px 10px;border:1px solid #fecaca;border-radius:6px;background:transparent;color:#ef4444;cursor:pointer;font-size:14px" ${payRows.length<=1?'disabled style="opacity:.3"':''}>🗑️</button>`;
+    list.appendChild(div);
+  });
+  // wire events
+  list.querySelectorAll('.pr-date').forEach(el=>el.addEventListener('change',e=>{ payRows[+e.target.dataset.i].date=e.target.value; updatePaySummary(cur); }));
+  list.querySelectorAll('.pr-amount').forEach(el=>el.addEventListener('input',e=>{ payRows[+e.target.dataset.i].amount=parseFloat(e.target.value)||0; updatePaySummary(cur); }));
+  list.querySelectorAll('.pr-method').forEach(el=>el.addEventListener('change',e=>{ payRows[+e.target.dataset.i].method=e.target.value; }));
+  list.querySelectorAll('.pr-del').forEach(el=>el.addEventListener('click',e=>{
+    payRows.splice(+e.target.dataset.i,1);
+    renderPayRows(remaining,cur);
+    updatePaySummary(cur);
+  }));
+  updatePaySummary(cur);
+}
+
+function addPayRow(remaining, cur) {
+  payRows.push({date:new Date().toISOString().slice(0,10), amount:0, method:'cash'});
+  renderPayRows(remaining, cur);
+}
+
+function updatePaySummary(cur) {
+  const total = payRows.reduce((s,r)=>s+(r.amount||0),0);
+  document.getElementById('pay-plan-summary').innerHTML =
+    `📅 วางแผนจ่ายรวม <strong>${payRows.length} งวด</strong> — ยอดรวม <strong style="color:#7c3aed">${fmtMoney(total,cur)} ${cur}</strong>`;
+}
+
+document.getElementById('btn-add-pay-row').addEventListener('click',()=>{
+  const inv=invoices.find(i=>i.id===payingInvId);
+  const outstanding=inv?.outstanding!==undefined?inv.outstanding:inv?.total||0;
+  const cur=inv?.currency||'USD';
+  addPayRow(outstanding,cur);
+});
+
+document.getElementById('btn-cancel-pay-modal').addEventListener('click',()=>document.getElementById('pay-modal-overlay').classList.remove('open'));
+
+// Auto-calculate Due Date from Credit Terms
+function calcDueDate() {
+  const invDate = document.getElementById('inv-inp-date').value;
+  const terms   = parseInt(document.getElementById('inv-inp-terms').value)||0;
+  if(invDate && terms) {
+    const d = new Date(invDate+'T00:00:00');
+    d.setDate(d.getDate() + terms);
+    document.getElementById('inv-inp-due').value = d.toISOString().slice(0,10);
+  }
+}
+document.getElementById('inv-inp-date').addEventListener('change', calcDueDate);
+document.getElementById('inv-inp-terms').addEventListener('change', calcDueDate);
+
+// Outstanding hint
+function updateOutstandingHint() {
+  const total = parseFloat(document.getElementById('inv-inp-total').value)||0;
+  const out   = parseFloat(document.getElementById('inv-inp-outstanding').value);
+  const hint  = document.getElementById('inv-outstanding-hint');
+  if(total && !isNaN(out) && out < total) {
+    const paid = total - out;
+    hint.textContent = `จ่ายไปแล้ว ${paid.toLocaleString('th-TH',{minimumFractionDigits:2})} — ค้าง ${out.toLocaleString('th-TH',{minimumFractionDigits:2})}`;
+    hint.style.color = '#f59e0b';
+  } else {
+    hint.textContent = total ? `ค้างจ่ายเต็มจำนวน ${total.toLocaleString('th-TH',{minimumFractionDigits:2})}` : '';
+    hint.style.color = 'var(--text-muted)';
+  }
+}
+document.getElementById('inv-inp-total').addEventListener('input', updateOutstandingHint);
+document.getElementById('inv-inp-outstanding').addEventListener('input', updateOutstandingHint);
+
+document.getElementById('btn-invoice-view').addEventListener('click',()=>{
+  const panel=document.getElementById('inv-view-panel');
+  const main=document.querySelector('.main');
+  const isOpen=panel.classList.contains('active');
+  panel.classList.toggle('active',!isOpen);
+  main.style.display=isOpen?'':'none';
+  document.getElementById('btn-invoice-view').style.background=isOpen?'':'#ede9fe';
+  document.getElementById('btn-invoice-view').style.color=isOpen?'':'#7c3aed';
+  document.getElementById('btn-invoice-view').textContent=isOpen?'📋 Invoice':'📅 ปฏิทิน';
+  if(!isOpen) renderInvoices();
+});
+
+document.getElementById('btn-add-invoice').addEventListener('click',()=>openInvModal());
+
+document.getElementById('btn-cleanup-inv').addEventListener('click', async()=>{
+  if(!confirm('ซิงค์ยอดวางแผนให้ตรงกับงานในปฏิทิน?')) return;
+  let fixed = 0;
+  for(const inv of invoices) {
+    if(!(inv.payments||[]).length) continue;
+    const validPayments = (inv.payments||[]).filter(p => {
+      // ใช้ eventId ถ้ามี ไม่งั้น fallback date+amount
+      return p.eventId
+        ? events.some(e=>e.id===p.eventId)
+        : events.some(e=>e.invRef===inv.id && e.date===p.date && Math.abs((e.amount||0)-p.amount)<0.01);
+    });
+    if(validPayments.length !== (inv.payments||[]).length) {
+      fixed += (inv.payments||[]).length - validPayments.length;
+      const updated = {...inv, payments: validPayments};
+      await fbSaveInv(updated);
+      const idx = invoices.findIndex(i=>i.id===inv.id);
+      if(idx>=0) invoices[idx] = updated;
+    }
+  }
+  renderInvoices();
+  alert(fixed > 0 ? `✅ ลบยอดวางแผนค้างออก ${fixed} รายการ` : '✅ ข้อมูลถูกต้องอยู่แล้ว');
+});
+
+document.getElementById('btn-export-inv').addEventListener('click',()=>{
+  if(!invoices.length){ alert('ไม่มีข้อมูล Invoice'); return; }
+  // สร้าง checkbox list ของ suppliers
+  const suppliers = [...new Set(invoices.map(i=>i.supplier))].sort();
+  const listEl = document.getElementById('inv-exp-supplier-list');
+  listEl.innerHTML = suppliers.map(sup=>`
+    <label style="display:flex;align-items:center;gap:10px;padding:9px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;cursor:pointer;font-size:14px">
+      <input type="checkbox" value="${sup}" checked style="width:15px;height:15px;accent-color:#059669">
+      <span style="flex:1">${sup}</span>
+      <span style="font-size:11px;color:var(--text-dim);font-family:monospace">${invoices.filter(i=>i.supplier===sup).length} invoice</span>
+    </label>`).join('');
+  document.getElementById('inv-export-overlay').classList.add('open');
+});
+document.getElementById('btn-cancel-inv-export').addEventListener('click',()=>document.getElementById('inv-export-overlay').classList.remove('open'));
+document.getElementById('inv-export-overlay').addEventListener('click',e=>{if(e.target===document.getElementById('inv-export-overlay'))document.getElementById('inv-export-overlay').classList.remove('open');});
+document.getElementById('inv-exp-all').addEventListener('click',()=>document.querySelectorAll('#inv-exp-supplier-list input').forEach(c=>c.checked=true));
+document.getElementById('inv-exp-none').addEventListener('click',()=>document.querySelectorAll('#inv-exp-supplier-list input').forEach(c=>c.checked=false));
+
+document.getElementById('btn-do-inv-export').addEventListener('click',()=>{
+  const selectedSuppliers = [...document.querySelectorAll('#inv-exp-supplier-list input:checked')].map(c=>c.value);
+  if(!selectedSuppliers.length){ alert('กรุณาเลือก Supplier อย่างน้อย 1 รายการ'); return; }
+  const filteredInvoices = invoices.filter(i=>selectedSuppliers.includes(i.supplier));
+  document.getElementById('inv-export-overlay').classList.remove('open');
+  doInvExport(filteredInvoices);
+});
+
+function doInvExport(filteredInvoices) {
+  const wb = XLSX.utils.book_new();
+  const D = (str) => {
+    if(!str) return '—';
+    const d = new Date(str+'T00:00:00');
+    return `${d.getDate()} ${MONTHS_TH_SHORT[d.getMonth()]} ${d.getFullYear()+543}`;
+  };
+  // helper: หา calEv จาก payment
+  const findCalEv = (inv, p) => p.eventId
+    ? events.find(e=>e.id===p.eventId)
+    : events.find(e=>e.invRef===inv.id && e.date===p.date && Math.abs((e.amount||0)-p.amount)<0.01);
+
+  // helper: คำนวณสถานะ invoice
+  const invStatus = (inv) => {
+    const out = inv.outstanding!==undefined ? inv.outstanding : (inv.total||0);
+    const confirmedPaid = (inv.payments||[]).reduce((s,p)=>{ const e=findCalEv(inv,p); return s+(e?.status==='done'?p.amount:0); },0);
+    const plannedPaid   = (inv.payments||[]).reduce((s,p)=>{ const e=findCalEv(inv,p); return s+(e?p.amount:0); },0);
+    const remaining = Math.max(0, out - confirmedPaid);
+    if(remaining<=0) return {confirmedPaid, plannedPaid, remaining, label:'ชำระครบ'};
+    if(confirmedPaid>0) return {confirmedPaid, plannedPaid, remaining, label:'จ่ายบางส่วน'};
+    if(plannedPaid>confirmedPaid) return {confirmedPaid, plannedPaid, remaining, label:'วางแผนจ่ายแล้ว'};
+    return {confirmedPaid, plannedPaid, remaining, label:'ยังไม่ได้จ่าย'};
+  };
+
+  const INV_COLS_BASE = ['เลข Invoice','Supplier','วันที่ Invoice','Credit Terms','Due Date','ยอดเต็ม','ยอดค้างจ่าย','จ่ายจริงแล้ว','คงเหลือ','สกุลเงิน','สถานะ','หมายเหตุ'];
+  const PAY_COLS = ['เลข Invoice','Supplier','วันที่จ่าย','ยอดที่จ่าย','สกุลเงิน','วิธีชำระ','ประเภท','สถานะในปฏิทิน'];
+
+  // หาจำนวนงวดสูงสุดที่วางแผนไว้ (เพื่อสร้าง column header)
+  const maxPlanned = Math.max(0, ...filteredInvoices.map(inv =>
+    (inv.payments||[]).filter(p=>{ const e=findCalEv(inv,p); return e && e.status!=='done'; }).length
+  ));
+
+  // สร้าง header แบบ: ... | วันที่แผน1 | ยอดแผน1 | วันที่แผน2 | ยอดแผน2 | ...
+  const planHeaders = [];
+  for(let i=1; i<=maxPlanned; i++) { planHeaders.push(`วันที่แผน ${i}`, `ยอดแผน ${i}`); }
+  const INV_COLS = [...INV_COLS_BASE, ...planHeaders];
+
+  // helper: ดึง planned payments (ยังไม่จ่ายจริง) เรียงตามวันที่
+  const getPlanned = (inv) => (inv.payments||[])
+    .filter(p=>{ const e=findCalEv(inv,p); return e && e.status!=='done'; })
+    .sort((a,b)=>a.date.localeCompare(b.date));
+
+  // Sheet 1: สรุปทุก Invoice
+  const allRows = [INV_COLS];
+  filteredInvoices.forEach(inv => {
+    const out = inv.outstanding!==undefined ? inv.outstanding : (inv.total||0);
+    const {confirmedPaid, remaining, label} = invStatus(inv);
+    const planned = getPlanned(inv);
+    const planCells = [];
+    for(let i=0; i<maxPlanned; i++) {
+      planCells.push(planned[i] ? D(planned[i].date) : '');
+      planCells.push(planned[i] ? planned[i].amount : '');
+    }
+    allRows.push([inv.number, inv.supplier, D(inv.invDate), inv.terms?`${inv.terms} วัน`:'—', D(inv.dueDate),
+      inv.total||0, out, confirmedPaid, remaining, inv.currency||'USD', label, inv.notes||'', ...planCells]);
+  });
+  const wsAll = XLSX.utils.aoa_to_sheet(allRows);
+  const baseCols = [16,22,14,12,14,12,12,14,12,8,16,24];
+  const planCols = Array(maxPlanned*2).fill(0).map((_,i)=>i%2===0?14:12);
+  wsAll['!cols'] = [...baseCols,...planCols].map(w=>({wch:w}));
+  XLSX.utils.book_append_sheet(wb, wsAll, 'Invoice ทั้งหมด');
+
+  // Sheet 2: แยกตาม Supplier
+  const suppliers = [...new Set(filteredInvoices.map(i=>i.supplier))].sort();
+  suppliers.forEach(sup => {
+    const rows = [INV_COLS];
+    const byCur = {};
+    filteredInvoices.filter(i=>i.supplier===sup).forEach(inv => {
+      const out = inv.outstanding!==undefined ? inv.outstanding : (inv.total||0);
+      const {confirmedPaid, remaining, label} = invStatus(inv);
+      const c = inv.currency||'USD';
+      const planned = getPlanned(inv);
+      const planCells = [];
+      for(let i=0; i<maxPlanned; i++) {
+        planCells.push(planned[i] ? D(planned[i].date) : '');
+        planCells.push(planned[i] ? planned[i].amount : '');
+      }
+      rows.push([inv.number, inv.supplier, D(inv.invDate), inv.terms?`${inv.terms} วัน`:'—', D(inv.dueDate),
+        inv.total||0, out, confirmedPaid, remaining, c, label, inv.notes||'', ...planCells]);
+      if(!byCur[c]) byCur[c]={total:0,out:0,confirmed:0,planned:0};
+      byCur[c].total += inv.total||0;
+      byCur[c].out   += out;
+      byCur[c].confirmed += confirmedPaid;
+      byCur[c].planned   += planned.reduce((s,p)=>s+p.amount,0);
+    });
+    rows.push([]);
+    Object.entries(byCur).forEach(([c,v])=>{
+      rows.push(['','','','','รวม', v.total, v.out, v.confirmed, Math.max(0,v.out-v.confirmed), c, '', '', ...Array(maxPlanned*2).fill('')]);
+    });
+    const ws = XLSX.utils.aoa_to_sheet(rows);
+    ws['!cols'] = [...baseCols,...planCols].map(w=>({wch:w}));
+    XLSX.utils.book_append_sheet(wb, ws, sup.slice(0,31));
+  });
+
+  // Sheet 3: แผนการจ่ายเงินทั้งหมด (เรียงตามวันที่)
+  const payRowsData = [PAY_COLS];
+  filteredInvoices.forEach(inv => {
+    (inv.payments||[]).forEach(p => {
+      const calEv = findCalEv(inv, p);
+      const calStatus = calEv?.status==='done' ? 'เสร็จแล้ว (จ่ายจริง)' : calEv ? 'รอดำเนินการ (วางแผน)' : 'ไม่พบในปฏิทิน';
+      const type = calEv?.status==='done' ? 'จ่ายจริง' : 'วางแผน';
+      payRowsData.push([inv.number, inv.supplier, D(p.date), p.amount, inv.currency||'USD',
+        p.method==='credit'?'เครดิต':'เงินสด', type, calStatus]);
+    });
+  });
+  if(payRowsData.length > 1) {
+    const header = payRowsData.shift();
+    payRowsData.sort((a,b)=>String(a[2]).localeCompare(String(b[2])));
+    payRowsData.unshift(header);
+    const wsPay = XLSX.utils.aoa_to_sheet(payRowsData);
+    wsPay['!cols'] = [16,22,14,14,8,10,10,20].map(w=>({wch:w}));
+    XLSX.utils.book_append_sheet(wb, wsPay, 'แผนการจ่ายเงิน');
+  }
+  const supLabel = filteredInvoices.length===invoices.length ? 'all' : filteredInvoices.map(i=>i.supplier).filter((v,i,a)=>a.indexOf(v)===i).join('_').slice(0,30);
+  XLSX.writeFile(wb, `invoices_${supLabel}_${new Date().toISOString().slice(0,10)}.xlsx`);
+}
+document.getElementById('btn-cancel-inv-modal').addEventListener('click',()=>document.getElementById('inv-modal-overlay').classList.remove('open'));
+document.getElementById('inv-modal-overlay').addEventListener('click',e=>{if(e.target===document.getElementById('inv-modal-overlay'))document.getElementById('inv-modal-overlay').classList.remove('open');});
+document.getElementById('btn-cancel-pay-modal').addEventListener('click',()=>document.getElementById('pay-modal-overlay').classList.remove('open'));
+document.getElementById('pay-modal-overlay').addEventListener('click',e=>{if(e.target===document.getElementById('pay-modal-overlay'))document.getElementById('pay-modal-overlay').classList.remove('open');});
+
+document.getElementById('btn-save-inv').addEventListener('click',async()=>{
+  const number=document.getElementById('inv-inp-number').value.trim();
+  const supplier=document.getElementById('inv-inp-supplier').value.trim();
+  const total=parseFloat(document.getElementById('inv-inp-total').value)||0;
+  if(!number||!supplier||!total){alert('กรุณากรอก เลข Invoice, Supplier และยอดเต็ม');return;}
+  const inv={
+    id:editingInvId||'inv_'+Date.now(),
+    number,supplier,
+    invDate:document.getElementById('inv-inp-date').value,
+    terms:document.getElementById('inv-inp-terms').value,
+    dueDate:document.getElementById('inv-inp-due').value,
+    currency:document.getElementById('inv-inp-currency').value,
+    total,
+    outstanding: (() => { const v=parseFloat(document.getElementById('inv-inp-outstanding').value); return isNaN(v)?total:v; })(),
+    notes:document.getElementById('inv-inp-notes').value.trim(),
+    payments:editingInvId?(invoices.find(i=>i.id===editingInvId)?.payments||[]):[],
+  };
+  await fbSaveInv(inv);
+  document.getElementById('inv-modal-overlay').classList.remove('open');
+  invoices=invoices.filter(i=>i.id!==inv.id);
+  invoices.push(inv);
+  renderInvoices();
+});
+
+document.getElementById('btn-confirm-pay').addEventListener('click',async()=>{
+  const inv=invoices.find(i=>i.id===payingInvId);
+  if(!inv) return;
+  const cur=inv.currency||'USD';
+  // validate
+  const valid = payRows.filter(r=>r.date && r.amount>0);
+  if(!valid.length){ alert('กรุณากรอกวันที่และยอดเงินอย่างน้อย 1 งวด'); return; }
+
+  const newPayments = [...(inv.payments||[])];
+  for(const row of valid) {
+    const eventId = 'ev_'+Date.now()+'_'+Math.random().toString(36).slice(2,6);
+    newPayments.push({amount:row.amount, date:row.date, method:row.method, id:'pay_'+Date.now(), eventId});
+    const calEvent={
+      id:eventId,
+      title:`Payment - ${inv.supplier} ${inv.number}`,
+      date:row.date, time:'',
+      category:'payment', priority:'normal',
+      supplier:inv.supplier,
+      amount:row.amount, currency:cur,
+      payMethod:row.method,
+      notes:`จ่าย Invoice ${inv.number}`,
+      status:'pending', invRef:inv.id,
+    };
+    await fbSave(calEvent);
+    await new Promise(r=>setTimeout(r,50)); // ป้องกัน id ชนกัน
+  }
+  const updInv={...inv, payments:newPayments};
+  await fbSaveInv(updInv);
+  invoices=invoices.map(i=>i.id===payingInvId?updInv:i);
+  document.getElementById('pay-modal-overlay').classList.remove('open');
+  renderInvoices();
+  alert(`✅ บันทึกแผนจ่ายเงิน ${valid.length} งวด เรียบร้อย\nสร้างงาน Payment ในปฏิทินแล้ว`);
+});
+
+renderCalendar();
+</script>
+</body>
+</html>
